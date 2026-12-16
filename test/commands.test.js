@@ -190,6 +190,9 @@ const validArgs = {
   quest: [],
   boss: [],
   interact: ["sleep"],
+  marry: ["accept"], divorce: [], relationship: [], guild: ["top"], confess: ["list"],
+  suggest: ["list"], poll: ["results","1"], birthday: ["list"], kudos: ["<@100000000000000002>"],
+  karma: [], customize: ["reset"], achievements: [], auction: ["browse"],
 };
 function prepare(f, command) {
   if (["giveaway", "giveawayfund"].includes(command)) f.store.db.transaction(() => f.game.giveaways.manage(["approve", "55555"], { userId: A, installedGuildId: "55555" }))();
@@ -375,7 +378,7 @@ test("saved guild prefixes and progression survive reopening without a data migr
     assert.equal(game.getPrefix("55555"), "Z");
     assert.equal(game.getPrefix("66666"), "n");
     assert.equal(game.player(A).wallet, 500);
-    assert.equal(restored.db.pragma("user_version", { simple: true }), 3);
+    assert.equal(restored.db.pragma("user_version", { simple: true }), 4);
   } finally {
     restored.close();
     fs.rmSync(dir, { recursive: true, force: true });
