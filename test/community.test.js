@@ -60,7 +60,7 @@ test("relationships, guilds, confessions, polls, suggestions, birthdays and repu
 
     f.game.executeResult("birthday",["set","02-29"],f.ctx(A));
     assert.match(f.game.executeResult("birthday",[],f.ctx(A)).content,/02-29/);
-    f.game.executeResult("rep",[`<@${B}>`],f.ctx(A));
+    f.game.executeResult("kudos",[`<@${B}>`],f.ctx(A));
     assert.match(f.game.executeResult("karma",[`<@${B}>`],f.ctx(A)).content,/1 reputation/);
     assert.throws(()=>f.game.executeResult("rep",[`<@${B}>`],f.ctx(A)),/already given/i);
 
