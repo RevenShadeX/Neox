@@ -3,7 +3,7 @@ const ACTIONS = {
   "sleep": [
     "sleeping",
     false,
-    "sleep"
+    "waifu"
   ],
   "eat": [
     "eating",
@@ -98,7 +98,7 @@ const ACTIONS = {
   "nap": [
     "taking a nap",
     false,
-    "sleep"
+    "waifu"
   ],
   "slap": [
     "slapping",
