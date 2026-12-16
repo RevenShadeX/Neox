@@ -34,10 +34,18 @@ function definitions() {
       .setName(name)
       .setDescription(c.description.slice(0, 100))
       .setDMPermission(false);
-    if (c.usage)
+    if (name === "interact") {
+      b.addStringOption((o) =>
+        o.setName("action").setDescription("Anime action, such as slap, hug, sleep or eat").setRequired(true),
+      );
+      b.addUserOption((o) =>
+        o.setName("target").setDescription("Server member (required for member interactions)"),
+      );
+    } else if (c.usage) {
       b.addStringOption((o) =>
         o.setName("args").setDescription(c.usage.slice(0, 100)),
       );
+    }
     if (["prefix", "levelannouncements"].includes(name))
       b.setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
     if (name === "roleshopadmin")
@@ -180,6 +188,7 @@ function createClient(
     guildId: s.guildId,
     guildOwnerId: s.guild?.ownerId,
     channelId: s.channelId || s.channel?.id,
+    clientUserId: client.user?.id || null,
     manageChannels: canManageChannel(s, interaction),
     ...serverPermissions(s, interaction),
     requestId: s.id,
@@ -295,16 +304,32 @@ function createClient(
     if (p?.kind === "interaction") {
       let imageUrl = null;
       try {
-        const response = await fetch(`https://api.waifu.pics/sfw/${encodeURIComponent(p.gif || "waifu")}`, { signal: AbortSignal.timeout(5000) });
+        const response = await fetch(`https://nekos.best/api/v2/${encodeURIComponent(p.gif || "sleep")}`, {
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "Neox Discord Bot (https://github.com/RevenShadeX/Neox)",
+          },
+          signal: AbortSignal.timeout(6500),
+        });
         if (response.ok) {
           const data = await response.json();
-          if (typeof data.url === "string" && /^https:\/\//i.test(data.url)) {
-            const host = new URL(data.url).hostname;
-            if (host === "i.waifu.pics" || host.endsWith(".waifu.pics")) imageUrl = data.url;
+          const candidate = data?.results?.[0];
+          if (typeof candidate?.url === "string") {
+            const parsedUrl = new URL(candidate.url);
+            if (
+              parsedUrl.protocol === "https:" &&
+              parsedUrl.hostname === "nekos.best" &&
+              /^\\/api\\/v2\\/[a-z]+\\/[a-f0-9-]+\\.gif$/i.test(parsedUrl.pathname)
+            ) imageUrl = parsedUrl.href;
           }
         }
       } catch (error) { logError("Interaction artwork unavailable:", error); }
-      const embed = { color: 0xb91c32, description: p.sentence, ...(imageUrl ? { image: { url: imageUrl } } : {}), footer: { text: "NEOX • Anime interactions" } };
+      const embed = {
+        color: 0xb91c32,
+        description: p.sentence,
+        ...(imageUrl ? { image: { url: imageUrl } } : {}),
+        footer: { text: "NEOX • SFW anime GIFs via Nekos.best" },
+      };
       await transport.show({ content: "", embeds: [embed], allowedMentions: { parse: [] } });
       return;
     }
@@ -468,7 +493,7 @@ function createClient(
     if (!parsed) return;
     const ctx = context(message),
       name = registry.resolve(parsed.command),
-      commandArgs = name === "interact" ? [parsed.action, ...parsed.args] : parsed.args;
+      commandArgs = parsed.args;
     if (game.channelDisabled(ctx.guildId, ctx.channelId) && !["enable", "disable"].includes(name)) return;
     let output;
     try {
@@ -538,8 +563,15 @@ function createClient(
     if (isCommand) {
       if (!registry.resolve(i.commandName)) return;
       await i.deferReply(i.commandName === "ownersmoney" ? { flags: 64 } : undefined);
-      const args = parseArguments(i.options.getString("args")),
-        name = registry.resolve(i.commandName);
+      const name = registry.resolve(i.commandName);
+      const args = name === "interact"
+        ? (() => {
+            const action = i.options.getString("action");
+            const target = i.options.getUser("target");
+            if (action) return [action, ...(target ? [`<@${target.id}>`] : [])];
+            return parseArguments(i.options.getString("args"));
+          })()
+        : parseArguments(i.options.getString("args"));
       let output;
       try {
         if (name === "duel") {
