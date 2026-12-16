@@ -39,6 +39,7 @@ function business(game, args, player, now) {
     const owned = game.sql("SELECT * FROM player_businesses WHERE user=? AND business=?").get(id,key);
     assert(item && owned, "You do not own that business.");
     assert(owned.level < 10, "This business is already at maximum level.");
+    assert(now-owned.last_collect<3600000,"Collect your ready business income before upgrading.");
     const cost = item.cost * owned.level;
     game.economy.spend(id,cost,"business upgrade");
     game.sql("UPDATE player_businesses SET level=level+1 WHERE user=? AND business=?").run(id,key);
