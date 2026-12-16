@@ -282,7 +282,7 @@ test("idempotent legacy migration preserves every old field, balances, animals a
   s.close();
   s = open(file);
   try {
-    assert.equal(s.db.pragma("user_version", { simple: true }), 3);
+    assert.equal(s.db.pragma("user_version", { simple: true }), 4);
     assert.equal(
       s.sql("SELECT wallet FROM players WHERE id=?").get(A).wallet,
       123456,
@@ -318,11 +318,11 @@ test("newer database versions are refused instead of resetting their version", (
   const file = path.join(dir, "db.sqlite");
   legacy(file);
   let d = new Database(file);
-  d.pragma("user_version=4");
+  d.pragma("user_version=5");
   d.close();
   assert.throws(() => open(file), /newer Neox/);
   d = new Database(file);
-  assert.equal(d.pragma("user_version", { simple: true }), 4);
+  assert.equal(d.pragma("user_version", { simple: true }), 5);
   d.close();
 });
 test("level rewards and deduplication survive restart", (t) => {
