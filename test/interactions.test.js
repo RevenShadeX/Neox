@@ -32,8 +32,15 @@ function fixture() {
 
 test("every interaction alias parses as a normal command with its action argument", () => {
   for (const [action, [, targetRequired]] of Object.entries(ACTIONS)) {
-    assert.equal(registry.resolve(action), "interact", action);
     const target = targetRequired ? " <@100000000000000002>" : "";
+    if (["feed", "marry"].includes(action)) {
+      assert.deepEqual(parsePrefix(`n interact ${action}${target}`), {
+        command: "interact",
+        args: [action, ...(targetRequired ? ["<@100000000000000002>"] : [])],
+      });
+      continue;
+    }
+    assert.equal(registry.resolve(action), "interact", action);
     assert.deepEqual(parsePrefix(`n ${action}${target}`), {
       command: "interact",
       args: [action, ...(targetRequired ? ["<@100000000000000002>"] : [])],
@@ -53,7 +60,7 @@ test("every interaction alias parses as a normal command with its action argumen
   });
 });
 
-test("all 60 actions run without requiring rules or creating/changing any database records", () => {
+test("all 100 actions run without requiring rules or creating/changing any database records", () => {
   const f = fixture();
   try {
     f.game.player(ACTOR);

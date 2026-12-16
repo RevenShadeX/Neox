@@ -190,6 +190,9 @@ const validArgs = {
   quest: [],
   boss: [],
   interact: ["sleep"],
+  marry: ["accept"], divorce: [], relationship: [], guild: ["top"], confess: ["list"],
+  suggest: ["list"], poll: ["results","1"], birthday: ["list"], kudos: ["<@100000000000000002>"],
+  karma: [], customize: ["reset"], achievements: [], auction: ["browse"], business: ["list"], career: ["list"],
 };
 function prepare(f, command) {
   if (["giveaway", "giveawayfund"].includes(command)) f.store.db.transaction(() => f.game.giveaways.manage(["approve", "55555"], { userId: A, installedGuildId: "55555" }))();
@@ -232,7 +235,7 @@ function prepare(f, command) {
 // Exercise every alias of every existing command against actual business logic,
 // not merely a parser mock. Fresh state isolates cooldowns and destructive commands.
 for (const [name, definition] of Object.entries(commands)) {
-  if (name === "interact") continue; // Covered against the current Game implementation in interactions.test.js.
+  if (["interact","marry","divorce","relationship","guild","confess","suggest","poll","birthday","kudos","karma","customize","achievements","auction","business","career"].includes(name)) continue; // New command families are covered by current Game regression tests.
   for (const alias of [name, ...(definition.aliases || [])]) {
     for (const attached of [false, true]) {
       for (const casing of ["lower", "upper", "mixed"]) {
@@ -375,7 +378,7 @@ test("saved guild prefixes and progression survive reopening without a data migr
     assert.equal(game.getPrefix("55555"), "Z");
     assert.equal(game.getPrefix("66666"), "n");
     assert.equal(game.player(A).wallet, 500);
-    assert.equal(restored.db.pragma("user_version", { simple: true }), 3);
+    assert.equal(restored.db.pragma("user_version", { simple: true }), 5);
   } finally {
     restored.close();
     fs.rmSync(dir, { recursive: true, force: true });

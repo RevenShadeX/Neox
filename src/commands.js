@@ -120,8 +120,8 @@ const commands = {
   },
   boxinfo: { usage: "box-id", description: "Published reward probabilities" },
   pet: {
-    usage: "[monster-id]",
-    description: "Select a collected monster companion",
+    usage: "[monster-id|rename name]",
+    description: "Select, inspect or rename your monster companion",
   },
   feed: { usage: "[quantity]", description: "Train your companion with food" },
   battle: {
@@ -175,8 +175,23 @@ const commands = {
   },
   boss: { description: "Challenge the Sovereign of the Rift" },
   event: { description: "Current global hunting event" },
+  marry: { usage: "@user|accept|decline", description: "Propose, accept or decline a relationship" },
+  divorce: { description: "End your current Neox relationship" },
+  relationship: { usage: "[@user]", description: "Check relationship status" },
+  guild: { usage: "create <name>|join <id>|leave|info|top|donate <amount>|raid start|attack|status", description: "Create and join player guilds" },
+  confess: { usage: "<message>|list", description: "Post an anonymous confession or browse recent confessions" },
+  suggest: { usage: "add <idea>|list|vote id up|down", description: "Submit and vote on server suggestions" },
+  poll: { usage: "create question | option 1 | option 2|vote id number|results id", description: "Create polls and vote" },
+  birthday: { usage: "set MM-DD|list", description: "Save your birthday and see today's birthdays" },
+  kudos: { aliases: ["kud"], usage: "@user", description: "Give one member reputation once per day" },
+  karma: { usage: "[@user]", description: "Check reputation score" },
+  customize: { usage: "title <text>|color #hex|reset", description: "Customize your profile title and accent color" },
+  achievements: { usage: "[@user]", description: "View unlocked and locked achievements" },
+  auction: { usage: "create gear-id starting-bid hours|bid id amount|browse|cancel id", description: "Auction equipment for Neo Coins" },
+  business: { aliases: ["biz"], usage: "list|buy <type>|upgrade <type>|collect|info", description: "Own and upgrade businesses that earn passive income from the shared treasury" },
+  career: { aliases: ["job"], usage: "list|choose <job>|change <job>|shift|info", description: "Choose a career, work shifts and earn career XP" },
   interact: {
-    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","marry","forgive","play","run"],
+    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","forgive","play","run","pout","sob","sulk","hide","panic","giggle","gasp","scream","shy","faint","hungry","confused","angry","happy","excited","facepalm","stare","glare","shrug","beg","plead","runaway","meditate","dream","daydream","yawn","cling","snuggle","squeeze","kisscheek","headpat","boop","adore","praise","welcome","miss","promise","protect","carry","danceparty"],
     usage: "action [@user]",
     description: "Anime-style solo activities and friendly interactions (slap, hug, sleep, eat, dance and many more)",
   },
@@ -195,7 +210,7 @@ const shortcuts = {
   buy: "b", sell: "s", boxes: "bx", open: "o", boxinfo: "bi", pet: "pt", feed: "fd",
   battle: "bt", trade: "tr", trades: "tls", accept: "acc", cancel: "can", cf: "f",
   slots: "sl", dice: "di", prefix: "px", profile: "pr", level: "lvl", rank: "rk",
-  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev", interact: "ix",
+  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev", interact: "ix", marry: "mry", divorce: "dv", relationship: "rel", guild: "gl", confess: "cfess", suggest: "sug", poll: "pl", birthday: "bd", kudos: "kud", business: "biz", career: "job", karma: "kr", customize: "cust", achievements: "ach", auction: "auc",
 };
 for (const [name, shortcut] of Object.entries(shortcuts)) {
   commands[name].aliases = [...new Set([...(commands[name].aliases || []), shortcut])];
@@ -252,7 +267,7 @@ const argumentCounts = {
   boxes: [0, 0],
   open: [1, 2],
   boxinfo: [1, 1],
-  pet: [0, 1],
+  pet: [0, 2],
   feed: [0, 1],
   battle: [0, 1],
   trade: [3, 3],
@@ -273,6 +288,9 @@ const argumentCounts = {
   quest: [0, 2],
   boss: [0, 0],
   interact: [1, 2],
+  marry: [1, 2], divorce: [0, 0], relationship: [0, 1], guild: [1, 10],
+  confess: [1, 20], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
+  kudos: [1, 1], karma: [0, 1], customize: [1, 10], achievements: [0, 1], auction: [0, 4], business: [0, 2], career: [0, 2],
 };
 // One registry feeds the parser, help, slash definitions, and game dispatch.
 // Collisions are configuration errors; never silently replace a handler.
@@ -319,7 +337,7 @@ const registry = buildAliasRegistry(commands);
 const alias = registry.lookup; // Compatibility for existing integrations.
 function normalizeArguments(command, args) {
   // Prefix strings are user configuration, not case-insensitive game keywords.
-  if (command === "prefix") return [...args];
+  if (["prefix", "confess", "suggest", "poll", "customize", "guild"].includes(command)) return [...args];
   const normalized = args.map((arg) => arg.toLowerCase());
   if (
     ["open", "boxinfo", "buy"].includes(command) &&

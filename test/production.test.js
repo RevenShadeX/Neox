@@ -902,7 +902,7 @@ test("component sessions and agreements survive reopening with compatible v3 sch
   const re = open(file);
   t.after(() => re.close());
   const g = new Game(re, { clock: () => 1800000010000 });
-  assert.equal(re.db.pragma("user_version", { simple: true }), 3);
+  assert.equal(re.db.pragma("user_version", { simple: true }), 5);
   assert.equal(g.sessions.get(s.id).owner, A);
   assert.ok(re.sql("SELECT 1 FROM agreements WHERE user=?").get(A));
   assert.equal(g.player(A).wallet, 10000);
@@ -1445,13 +1445,13 @@ test("v2 upgrade preserves balances, agreements, inventories and global XP while
   old.sql("INSERT INTO agreements(user,accepted_at) VALUES(?,1)").run(A);
   g.item(A, "animal", "a001", 7);
   old.db.exec(
-    "DROP TABLE duel_presence; DROP TABLE matchmaking; DROP TABLE duel_matches; DROP TABLE role_purchases; DROP TABLE role_listings; DROP TABLE role_shop_settings; DROP TABLE refund_credits; DROP TABLE ui_sessions; DROP TABLE wager_history; DROP TABLE economy_events; DROP TABLE system_accounts; PRAGMA user_version=2;",
+    "DROP TABLE duel_presence; DROP TABLE matchmaking; DROP TABLE duel_matches; DROP TABLE role_purchases; DROP TABLE role_listings; DROP TABLE role_shop_settings; DROP TABLE refund_credits; DROP TABLE ui_sessions; DROP TABLE wager_history; DROP TABLE economy_events; DROP TABLE system_accounts; DROP TABLE guild_raid_hits; DROP TABLE guild_raids; DROP TABLE player_jobs; DROP TABLE player_businesses; DROP TABLE auction_bids; DROP TABLE auctions; DROP TABLE poll_votes; DROP TABLE polls; DROP TABLE suggestion_votes; DROP TABLE suggestions; DROP TABLE confessions; DROP TABLE birthdays; DROP TABLE reputation; DROP TABLE reputation_scores; DROP TABLE player_cosmetics; DROP TABLE player_guild_members; DROP TABLE player_guilds; DROP TABLE relationship_members; DROP TABLE relationships; ALTER TABLE players DROP COLUMN pet_name; PRAGMA user_version=2;",
   );
   old.close();
   const restored = open(file);
   try {
     const game = new Game(restored);
-    assert.equal(restored.db.pragma("user_version", { simple: true }), 3);
+    assert.equal(restored.db.pragma("user_version", { simple: true }), 5);
     assert.equal(game.player(A).wallet, 12345);
     assert.equal(game.player(A).bank, 400);
     assert.equal(game.player(A).global_xp, 20001);

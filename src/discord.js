@@ -220,6 +220,12 @@ function createClient(
     const action = resolveAction(args[0]);
     if (action?.targetRequired && args[1]) ctx.memberIds = await members(source, [ctx.userId, userId(args[1])]);
   }
+  async function enrichCommunity(source, name, args, ctx) {
+    if (!["marry", "relationship", "kudos", "karma"].includes(name) || !args[0]) return;
+    if (name === "marry" && ["accept", "decline"].includes(String(args[0]).toLowerCase())) return;
+    const target = userId(args[0]);
+    ctx.memberIds = await members(source, [ctx.userId, target]);
+  }
   async function enrichDuel(source, args, ctx, matchId) {
     if (matchId) {
       const d = game
@@ -502,6 +508,7 @@ function createClient(
         await enrichDuel(message, parsed.args, ctx);
       }
       if (name === "interact") await enrichInteraction(message, commandArgs, ctx);
+      await enrichCommunity(message,name,commandArgs,ctx);
       await giveaways.enrich(name, commandArgs, message, ctx);
       output = execute(name, commandArgs, ctx);
     } catch (e) {
@@ -579,6 +586,7 @@ function createClient(
           await enrichDuel(i, args, ctx);
         }
         if (name === "interact") await enrichInteraction(i, args, ctx);
+        await enrichCommunity(i,name,args,ctx);
         await giveaways.enrich(name, args, i, ctx);
         output = execute(name, args, ctx);
       } catch (e) {
