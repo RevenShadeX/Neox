@@ -42,6 +42,7 @@ const { readMaxBet } = require("./config");
 const { Progression, readLevelingConfig } = require("./leveling");
 const { quests, advance: advanceQuest } = require("./quests");
 const { formatCoinflip } = require("./coinflip-ui");
+const { resolveAction, makeResult } = require("./interactions");
 const { cleanName, markdownName } = require("./text");
 class Game {
   constructor(
@@ -356,6 +357,15 @@ class Game {
       return x;
     };
     switch (name) {
+      case "interact": {
+        const action = resolveAction(a[0]);
+        assert(action, "Unknown interaction. Use n help interactions to see the action list.");
+        const target = a[1] ? userId(a[1]) : null;
+        assert(action.targetRequired ? !!target : !target, action.targetRequired ? "Mention one server member for this action." : "This is a solo activity; do not include a target.");
+        assert(!target || target !== id, "Choose another server member for this interaction.");
+        assert(!target || target !== ctx.clientUserId, "You cannot target the bot.");
+        return makeResult(action, id, target);
+      }
       case "rules":
         return this.sessions.create("rules", ctx);
       case "agree":
