@@ -193,7 +193,7 @@ const commands = {
   interact: {
     aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","forgive","play","run","pout","sob","sulk","hide","panic","giggle","gasp","scream","shy","faint","hungry","confused","angry","happy","excited","facepalm","stare","glare","shrug","beg","plead","runaway","meditate","dream","daydream","yawn","cling","snuggle","squeeze","kisscheek","headpat","boop","adore","praise","welcome","miss","promise","protect","carry","danceparty"],
     usage: "action [@user]",
-    description: "Anime-style solo activities and friendly interactions (slap, hug, sleep, eat, dance and many more)",
+    description: "Anime-style solo activities and friendly interactions (meow, slap, hug, sleep, eat, dance and many more)",
   },
 };
 // Explicit shortcuts keep parsing predictable; the shared registry rejects collisions.
