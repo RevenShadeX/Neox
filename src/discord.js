@@ -12,6 +12,7 @@ const {
 const { GameError, userId, number } = require("./game");
 const { serverPermissions, canManageChannel } = require("./permissions");
 const { commands, registry } = require("./commands");
+const { resolveAction } = require("./interactions");
 const { parsePrefix, parseArguments } = require("./parser");
 const { presentCoinflip, levelUpPayload } = require("./presentation");
 const { presentSlots } = require("./slots-presentation");
@@ -205,6 +206,10 @@ function createClient(
       verified.push(id);
     }
     return verified;
+  }
+  async function enrichInteraction(source, args, ctx) {
+    const action = resolveAction(args[0]);
+    if (action?.targetRequired && args[1]) ctx.memberIds = await members(source, [ctx.userId, userId(args[1])]);
   }
   async function enrichDuel(source, args, ctx, matchId) {
     if (matchId) {
@@ -462,7 +467,8 @@ function createClient(
     );
     if (!parsed) return;
     const ctx = context(message),
-      name = registry.resolve(parsed.command);
+      name = registry.resolve(parsed.command),
+      commandArgs = name === "interact" ? [parsed.action, ...parsed.args] : parsed.args;
     if (game.channelDisabled(ctx.guildId, ctx.channelId) && !["enable", "disable"].includes(name)) return;
     let output;
     try {
@@ -470,8 +476,9 @@ function createClient(
         game.requireAgreement(ctx.userId);
         await enrichDuel(message, parsed.args, ctx);
       }
-      await giveaways.enrich(name, parsed.args, message, ctx);
-      output = execute(name, parsed.args, ctx);
+      if (name === "interact") await enrichInteraction(message, commandArgs, ctx);
+      await giveaways.enrich(name, commandArgs, message, ctx);
+      output = execute(name, commandArgs, ctx);
     } catch (e) {
       if (e.code === "RULES_REQUIRED") output = execute("rules", [], ctx);
       else {
@@ -539,6 +546,7 @@ function createClient(
           game.requireAgreement(ctx.userId);
           await enrichDuel(i, args, ctx);
         }
+        if (name === "interact") await enrichInteraction(i, args, ctx);
         await giveaways.enrich(name, args, i, ctx);
         output = execute(name, args, ctx);
       } catch (e) {
