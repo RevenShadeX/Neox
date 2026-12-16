@@ -16,7 +16,7 @@ function migrationV4(db) {
       CREATE INDEX relationships_pending ON relationships(recipient,status,created DESC);
       CREATE TABLE relationship_members(
         user TEXT PRIMARY KEY REFERENCES players(id),
-        relationship_id TEXT NOT NULL UNIQUE REFERENCES relationships(id) ON DELETE CASCADE
+        relationship_id TEXT NOT NULL REFERENCES relationships(id) ON DELETE CASCADE
       );
       CREATE TABLE player_cosmetics(
         user TEXT PRIMARY KEY REFERENCES players(id),
@@ -116,7 +116,7 @@ function migrationV4(db) {
         created INTEGER NOT NULL
       );
       PRAGMA user_version=4;
-    `).immediate();
-  });
+    `);
+  }).immediate();
 }
 module.exports = { migrationV4 };
