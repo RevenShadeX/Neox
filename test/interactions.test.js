@@ -33,7 +33,7 @@ function fixture() {
 test("every interaction alias parses as a normal command with its action argument", () => {
   for (const [action, [, targetRequired]] of Object.entries(ACTIONS)) {
     const target = targetRequired ? " <@100000000000000002>" : "";
-    if (["feed", "marry"].includes(action)) {
+    if (["feed", "marry", "pet"].includes(action)) {
       assert.deepEqual(parsePrefix(`n interact ${action}${target}`), {
         command: "interact",
         args: [action, ...(targetRequired ? ["<@100000000000000002>"] : [])],
@@ -100,7 +100,19 @@ test("all 101 actions run without requiring rules or creating/changing any datab
   } finally { f.close(); }
 });
 
-test("petting requires a valid target and remains separate from companion adoption", () => {\n  assert.deepEqual(ACTIONS.pet, ["petting", true, "pat"]);\n  const f = fixture();\n  try {\n    const result = f.game.executeResult("interact", ["pet", TARGET], f.ctx);\n    assert.equal(result.presentation.action, "pet");\n    assert.equal(result.presentation.targetId, TARGET);\n    f.tick(1000);\n    assert.throws(() => f.game.executeResult("interact", ["pet"], f.ctx), GameError);\n  } finally { f.close(); }\n});\n\ntest("interaction validation rejects missing targets, extra solo targets, self-targeting and unknown actions", () => {
+test("petting requires a valid target and remains separate from companion adoption", () => {
+  assert.deepEqual(ACTIONS.pet, ["petting", true, "pat"]);
+  const f = fixture();
+  try {
+    const result = f.game.executeResult("interact", ["pet", TARGET], f.ctx);
+    assert.equal(result.presentation.action, "pet");
+    assert.equal(result.presentation.targetId, TARGET);
+    f.tick(1000);
+    assert.throws(() => f.game.executeResult("interact", ["pet"], f.ctx), GameError);
+  } finally { f.close(); }
+});
+
+test("interaction validation rejects missing targets, extra solo targets, self-targeting and unknown actions", () => {
   const f = fixture();
   try {
     assert.throws(() => f.game.executeResult("interact", ["slap"], f.ctx), GameError);
