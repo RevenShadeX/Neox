@@ -188,6 +188,8 @@ const commands = {
   customize: { usage: "title <text>|color #hex|reset", description: "Customize your profile title and accent color" },
   achievements: { usage: "[@user]", description: "View unlocked and locked achievements" },
   auction: { usage: "create gear-id starting-bid hours|bid id amount|browse|cancel id", description: "Auction equipment for Neo Coins" },
+  business: { aliases: ["biz"], usage: "list|buy <type>|upgrade <type>|collect|info", description: "Own and upgrade businesses that earn passive income from the shared treasury" },
+  career: { aliases: ["job"], usage: "list|choose <job>|change <job>|shift|info", description: "Choose a career, work shifts and earn career XP" },
   interact: {
     aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","forgive","play","run","pout","sob","sulk","hide","panic","giggle","gasp","scream","shy","faint","hungry","confused","angry","happy","excited","facepalm","stare","glare","shrug","beg","plead","runaway","meditate","dream","daydream","yawn","cling","snuggle","squeeze","kisscheek","headpat","boop","adore","praise","welcome","miss","promise","protect","carry","danceparty"],
     usage: "action [@user]",
@@ -208,7 +210,7 @@ const shortcuts = {
   buy: "b", sell: "s", boxes: "bx", open: "o", boxinfo: "bi", pet: "pt", feed: "fd",
   battle: "bt", trade: "tr", trades: "tls", accept: "acc", cancel: "can", cf: "f",
   slots: "sl", dice: "di", prefix: "px", profile: "pr", level: "lvl", rank: "rk",
-  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev", interact: "ix", marry: "mry", divorce: "dv", relationship: "rel", guild: "gl", confess: "cfess", suggest: "sug", poll: "pl", birthday: "bd", kudos: "kud", karma: "kr", customize: "cust", achievements: "ach", auction: "auc",
+  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev", interact: "ix", marry: "mry", divorce: "dv", relationship: "rel", guild: "gl", confess: "cfess", suggest: "sug", poll: "pl", birthday: "bd", kudos: "kud", business: "biz", career: "job", karma: "kr", customize: "cust", achievements: "ach", auction: "auc",
 };
 for (const [name, shortcut] of Object.entries(shortcuts)) {
   commands[name].aliases = [...new Set([...(commands[name].aliases || []), shortcut])];
@@ -288,7 +290,7 @@ const argumentCounts = {
   interact: [1, 2],
   marry: [1, 2], divorce: [0, 0], relationship: [0, 1], guild: [1, 10],
   confess: [1, 20], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
-  kudos: [1, 1], karma: [0, 1], customize: [1, 10], achievements: [0, 1], auction: [0, 4],
+  kudos: [1, 1], karma: [0, 1], customize: [1, 10], achievements: [0, 1], auction: [0, 4], business: [0, 2], career: [0, 2],
 };
 // One registry feeds the parser, help, slash definitions, and game dispatch.
 // Collisions are configuration errors; never silently replace a handler.
