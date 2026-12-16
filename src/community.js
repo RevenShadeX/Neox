@@ -60,6 +60,7 @@ function execute(game, name, args, player, ctx) {
     }
     case "guild": {
       const action = String(args[0] || "").toLowerCase();
+      if (action === "raid") return executeGuildRaid(game,args.slice(1),player,ctx);
       if (action === "create") {
         const name = cleanName(args.slice(1).join(" ")).slice(0,32);
         assert(name.length >= 3, "Guild names must contain 3–32 characters.");
@@ -243,6 +244,11 @@ function execute(game, name, args, player, ctx) {
       const unlocked=rows.filter(x=>x[0]).map(x=>`🏅 **${x[1]}** — ${x[2]}`);
       const locked=rows.filter(x=>!x[0]).map(x=>`🔒 ${x[1]} — ${x[2]}`);
       return `🏆 Achievements for <@${target}> • ${unlocked.length}/${rows.length}\n${unlocked.join("\n")||"No achievements unlocked yet."}\n\n${locked.join("\n")}`;
+    }
+    case "business": case "career": {
+      const result=executeBusiness(game,name,args,player,ctx);
+      assert(result!==null,"This progression feature is unavailable.");
+      return result;
     }
     case "auction": {
       const action=String(args[0]||"browse").toLowerCase();
