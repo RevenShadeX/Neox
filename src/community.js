@@ -105,6 +105,8 @@ function execute(game, name, args, player, ctx) {
         assert(Number.isSafeInteger(amount) && amount > 0 && amount <= player.wallet, "Provide a valid amount within your wallet.");
         game.economy.adjust(id,-amount,"guild donation");
         game.sql("UPDATE player_guilds SET bank=bank+?,xp=xp+? WHERE id=?").run(amount,Math.max(1,Math.floor(Math.sqrt(amount))),current.guild_id);
+        const guildXp=game.sql("SELECT xp FROM player_guilds WHERE id=?").get(current.guild_id).xp;
+        game.sql("UPDATE player_guilds SET level=? WHERE id=?").run(Math.min(1000,1+Math.floor(Math.sqrt(guildXp/100))),current.guild_id);
         return `Donated ${fmt(amount)} Neo Coins to your guild treasury.`;
       }
       throw Error("Usage: guild create <name> | join <id> | leave | info | top | donate <amount>");
