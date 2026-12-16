@@ -12,7 +12,7 @@ function open(filename = "./data/neox.sqlite") {
     });
   const db = new Database(filename);
   if (filename !== ":memory:") fs.chmodSync(filename, 0o600);
-  if (db.pragma("user_version", { simple: true }) > 4) {
+  if (db.pragma("user_version", { simple: true }) > 5) {
     db.close();
     throw Error("This database was created by a newer Neox version.");
   }
