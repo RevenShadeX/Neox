@@ -46,6 +46,8 @@ test("every interaction alias parses as a normal command with its action argumen
       args: [action, ...(targetRequired ? ["<@100000000000000002>"] : [])],
     });
   }
+  assert.deepEqual(parsePrefix("n meow"), { command: "interact", args: ["meow"] });
+  assert.deepEqual(parsePrefix("n interact meow"), { command: "interact", args: ["meow"] });
   assert.deepEqual(parsePrefix("n interact sleep"), {
     command: "interact",
     args: ["sleep"],
@@ -76,7 +78,7 @@ test("every interaction alias parses as a normal command with its action argumen
   });
 });
 
-test("all 102 actions run without requiring rules or creating/changing any database records", () => {
+test("all 103 actions run without requiring rules or creating/changing any database records", () => {
   const f = fixture();
   try {
     f.game.player(ACTOR);
@@ -97,6 +99,17 @@ test("all 102 actions run without requiring rules or creating/changing any datab
     assert.equal(f.store.sql("SELECT COUNT(*) AS n FROM cooldowns").get().n, 0);
     assert.equal(f.store.sql("SELECT COUNT(*) AS n FROM economy_events").get().n, 0);
     assert.equal(f.store.db.pragma("user_version", { simple: true }), beforeVersion);
+  } finally { f.close(); }
+});
+
+test("meowing is a solo anime interaction using the nya GIF category", () => {
+  assert.deepEqual(ACTIONS.meow, ["meowing", false, "nya"]);
+  const f = fixture();
+  try {
+    const result = f.game.executeResult("interact", ["meow"], f.ctx);
+    assert.equal(result.presentation.action, "meow");
+    assert.equal(result.presentation.gif, "nya");
+    assert.equal(result.presentation.targetId, null);
   } finally { f.close(); }
 });
 
