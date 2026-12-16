@@ -1,5 +1,6 @@
 "use strict";
 const { registry } = require("./commands");
+const { ACTIONS } = require("./interactions");
 function parseArguments(value) {
   return typeof value === "string"
     ? value.trim().split(/\s+/).filter(Boolean)
@@ -22,9 +23,10 @@ function parsePrefix(content, prefix = "n", aliases = registry) {
   if (!match) return null;
   const interaction = match.command === "interact";
   const explicitInteract = interaction && tokens[0]?.toLowerCase() === "interact";
+  const directAction = interaction && Object.hasOwn(ACTIONS, tokens[0]?.toLowerCase());
   return {
     command: match.command,
-    args: tokens.slice(interaction ? (explicitInteract ? 1 : 0) : match.consumed),
+    args: tokens.slice(interaction ? (explicitInteract ? 1 : directAction ? 0 : match.consumed) : match.consumed),
   };
 }
 module.exports = { parsePrefix, parseArguments };
