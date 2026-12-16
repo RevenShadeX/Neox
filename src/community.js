@@ -260,10 +260,11 @@ function execute(game, name, args, player, ctx) {
         const item=game.sql("SELECT * FROM auctions WHERE id=? AND status='open'").get(auctionId);
         assert(item && item.expires>now,"Auction is missing or closed.");
         assert(item.seller!==id,"You cannot bid on your own auction.");
+        if(item.highest_bidder!==id) assert(game.sql("SELECT COUNT(*) AS n FROM gear WHERE user=?").get(id).n<200,"Your equipment inventory is full.");
         const minimum=Math.max(item.starting_price,item.highest_bid+1);
         assert(Number.isSafeInteger(amount)&&amount>=minimum&&amount<=player.wallet,"Bid must be at least "+fmt(minimum)+" and within your wallet.");
-        game.money(id,-amount,"auction bid escrow");
-        if(item.highest_bidder) game.money(item.highest_bidder,item.highest_bid,"auction outbid refund");
+        game.economy.adjust(id,-amount,"auction bid escrow");
+        if(item.highest_bidder) game.economy.adjust(item.highest_bidder,item.highest_bid,"auction outbid refund");
         game.sql("UPDATE auctions SET highest_bid=?,highest_bidder=? WHERE id=? AND status='open'").run(amount,id,auctionId);
         game.sql("INSERT INTO auction_bids(auction,bidder,amount,created) VALUES(?,?,?,?)").run(auctionId,id,amount,now);
         return `Bid of ${fmt(amount)} Neo Coins placed on auction #${auctionId}. Previous highest bid refunded.`;
@@ -278,7 +279,7 @@ function execute(game, name, args, player, ctx) {
       for(const item of expired){
         if(item.highest_bidder){
           game.sql("UPDATE gear SET user=?,slot=NULL WHERE id=?").run(item.highest_bidder,item.gear);
-          game.money(item.seller,item.highest_bid,"auction sale");
+          game.economy.adjust(item.seller,item.highest_bid,"auction sale");
           game.sql("UPDATE auctions SET status='sold' WHERE id=? AND status='open'").run(item.id);
         }else game.sql("UPDATE auctions SET status='expired' WHERE id=? AND status='open'").run(item.id);
       }
