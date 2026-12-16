@@ -195,7 +195,7 @@ const shortcuts = {
   buy: "b", sell: "s", boxes: "bx", open: "o", boxinfo: "bi", pet: "pt", feed: "fd",
   battle: "bt", trade: "tr", trades: "tls", accept: "acc", cancel: "can", cf: "f",
   slots: "sl", dice: "di", prefix: "px", profile: "pr", level: "lvl", rank: "rk",
-  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev",
+  levels: "ls", levelannouncements: "la", levelrewards: "lr", quest: "q", boss: "bs", event: "ev", interact: "ix",
 };
 for (const [name, shortcut] of Object.entries(shortcuts)) {
   commands[name].aliases = [...new Set([...(commands[name].aliases || []), shortcut])];
