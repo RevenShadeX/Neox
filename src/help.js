@@ -41,6 +41,24 @@ function permission(command) {
   if (["prefix", "levelannouncements"].includes(command)) return "Server owner, Administrator, or Manage Server.";
   return "Everyone. Gameplay requires accepting the rules; help and rules remain available before acceptance.";
 }
+function aliasFields(command) {
+  const aliases = (command.aliases || []).map((x) => "`" + x + "`");
+  if (!aliases.length) return [{ name: "🔎 Aliases", value: "Use the command name above." }];
+  const chunks = [];
+  let value = "";
+  for (const alias of aliases) {
+    if (value && value.length + alias.length + 3 > 900) {
+      chunks.push(value);
+      value = "";
+    }
+    value += (value ? " · " : "") + alias;
+  }
+  if (value) chunks.push(value);
+  return chunks.map((chunk, index) => ({
+    name: "🔎 Aliases" + (chunks.length > 1 ? " (" + (index + 1) + "/" + chunks.length + ")" : ""),
+    value: chunk,
+  }));
+}
 function guide(prefix, query) {
   const safePrefix = markdownName(prefix);
   const topic = query?.trim().toLowerCase().replace(/\s+/g, " ");
@@ -53,7 +71,7 @@ function guide(prefix, query) {
     fields = [
       { name: "⌨️ Prefix usage", value: `${safePrefix} ${key}${command.usage ? ` ${command.usage}` : ""}` },
       { name: "⚡ Slash usage", value: key === "interact" ? "/interact action: <action> [target: @user]" : `/${key}${command.usage ? ` → args: ${command.usage}` : ""}` },
-      { name: "🔎 Aliases", value: (command.aliases || []).map((x) => `\`${x}\``).join(" · ") || "Use the command name above." },
+      ...aliasFields(command),
       { name: "🔐 Who can use it?", value: permission(key) },
     ];
     fields.push({ name: "⚡ Shortcut", value: `${safePrefix} ${shortcuts[key]}${command.usage ? ` ${command.usage}` : ""}` });
