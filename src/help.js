@@ -4,6 +4,7 @@ const { assert } = require("./errors");
 const { markdownName } = require("./text");
 const categories = [
   ["start", "🌟 Getting started", ["help", "ping", "rules", "agree", "decline", "daily", "weekly", "work"]],
+  ["interactions", "🎭 Anime interactions & activities", ["interact"]],
   ["coins", "🪙 Wallet & economy", ["cash", "deposit", "withdraw", "history", "economy"]],
   ["hunting", "🐾 Hunting & monsters", ["hunt", "zoo", "animals", "huntstats", "collection", "event"]],
   ["items", "🎒 Items & shopping", ["inventory", "shop", "buy", "gems", "activate", "boxes", "open", "boxinfo"]],
@@ -22,7 +23,7 @@ const examples = {
   ownersmoney: "set 123456789012345678 1m", giveawayfund: "", giveaway: "100000 60 2",
   disable: "", enable: "", ping: "", weekly: "", battle: "", boss: "", sell: "all", sellanimals: "a001 2", sacrifice: "all",
   open: "weapon", boxinfo: "weapon", pet: "a001", feed: "1", trade: "@user 42 100",
-  cf: "100 heads", dice: "100 high", slots: "100", duel: "random 100",
+  cf: "100 heads", dice: "100 high", slots: "100", duel: "random 100", interact: "slap @user",
   deposit: "100", withdraw: "all", buy: "food 1", hunt: "", daily: "",
   leaderboard: "xp", prefix: "!", levelannouncements: "on",
   weapons: "", armors: "", equipment: "", equip: "42", craft: "armor1",
@@ -72,6 +73,7 @@ function guide(prefix, query) {
     if (!category && extra.length) fields.push({ name: "📋 More commands", value: extra.map((name) => `\`${name}\``).join(" · ") });
   }
   const lessons = {
+    interactions: "**Anime actions**\\nSolo: `n sleep`, `n eat`, `n drink`, `n cook`, `n wake`, `n study`, `n read`, `n write`, `n clean`, `n shower`, `n swim`, `n walk`, `n exercise`, `n dance`, `n draw`, `n relax`, `n nap`.\\nWith a member: `n slap @user`, `n hug @user`, `n kiss @user`, `n cuddle @user`, `n pat @user`, `n poke @user`, `n tickle @user`, `n punch @user`, `n kick @user`, `n bonk @user`, `n highfive @user`, `n handhold @user`, `n wave @user`, `n comfort @user`, `n cheer @user`, `n tease @user`, `n flirt @user`, `n propose @user`, `n marry @user`.\\nSlash: `/interact` with `action [@user]`. Cosmetic only: no coins, items, XP, or database progress are changed.",
     start: "**Start playing**\n1. Accept the rules with `n rules`.\n2. Claim `n daily` and `n weekly`.\n3. Use `n hunt` to earn coins and XP.",
     hunting: "**How hunting works**\nUse `n hunt` to find monsters and gain XP. Wait 20 seconds between hunts. Use `n gems` and `n activate gem-id` for bonuses.",
     gear: "**🗡️ WEAPONS • 🛡️ ARMOR • 🔨 UPGRADES**\n🛍️ **Get gear:** `n shop` → `n buy armor1` / `n buy sword1`, or open caches with `n open armor` / `n open weapon`. Craft with `n craft armor1` (requires currency gems and Neo Coins).\n🎒 **Find your gear ID:** `n inventory`, `n weapons`, or `n armors`. Each owned item has its own numeric ID, e.g. `#42`.\n⚔️ **Equip:** `n equip 42` (replaces the currently equipped item in that slot). `n equipment` shows equipped stats.\n📈 **Level up:** `n upgrade 42` spends XP gems and Neo Coins to raise equipment level (maximum level 10).\n✨ **Enhance:** `n enhance 42` spends Lucky T1 gems and Neo Coins to add +1 enhancement (maximum +5).\n🔨 **Repair:** `n repair 42` or `n repair all` restores condition using Neo Coins.\n🛡️ **Armor infusion:** `n infuse 42 5` spends 5 Rift Essence for +5 permanent defense (maximum +200 per armor).\n🔎 **Compare:** `n compare 42 43` to inspect two owned items.\n💡 `armor1` / `sword1` are catalogue IDs for buying and crafting; `42` is an example of an owned gear ID. Replace it with yours.",
