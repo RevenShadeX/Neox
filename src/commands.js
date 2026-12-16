@@ -176,7 +176,7 @@ const commands = {
   boss: { description: "Challenge the Sovereign of the Rift" },
   event: { description: "Current global hunting event" },
   interact: {
-    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","marry","forgive"],
+    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","marry","forgive","play","run"],
     usage: "action [@user]",
     description: "Anime-style solo activities and friendly interactions (slap, hug, sleep, eat, dance and many more)",
   },
