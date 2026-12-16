@@ -65,6 +65,16 @@ const ACTIONS = {
     false,
     "waifu"
   ],
+  "play": [
+    "playing",
+    false,
+    "happy"
+  ],
+  "run": [
+    "running",
+    false,
+    "waifu"
+  ],
   "travel": [
     "travelling",
     false,
