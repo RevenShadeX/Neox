@@ -178,7 +178,7 @@ const commands = {
   marry: { usage: "@user|accept|decline", description: "Propose, accept or decline a relationship" },
   divorce: { description: "End your current Neox relationship" },
   relationship: { usage: "[@user]", description: "Check relationship status" },
-  guild: { usage: "create <name>|join <id>|leave|info|top|donate <amount>", description: "Create and join player guilds" },
+  guild: { usage: "create <name>|join <id>|leave|info|top|donate <amount>|raid start|attack|status", description: "Create and join player guilds" },
   confess: { usage: "<message>|list", description: "Post an anonymous confession or browse recent confessions" },
   suggest: { usage: "add <idea>|list|vote id up|down", description: "Submit and vote on server suggestions" },
   poll: { usage: "create question | option 1 | option 2|vote id number|results id", description: "Create polls and vote" },
