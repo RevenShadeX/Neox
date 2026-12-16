@@ -1477,7 +1477,7 @@ class Game {
       }
       case "marry": case "divorce": case "relationship": case "guild":
       case "confess": case "suggest": case "poll": case "birthday":
-      case "kudos": case "karma": case "customize": case "achievements": case "auction": {
+      case "kudos": case "karma": case "customize": case "achievements": case "auction": case "business": case "career": {
         const result = executeCommunity(this,name,a,p,ctx);
         assert(result !== null, "This community feature is not available.");
         return result;
