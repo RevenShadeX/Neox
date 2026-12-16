@@ -1,12 +1,14 @@
 "use strict";
 const { MAX_XP, createCurve } = require("./leveling");
 const { migrationV3 } = require("./migration-v3");
+const { migrationV4 } = require("./migration-v4");
 function migrate(db) {
   const version = db.pragma("user_version", { simple: true });
-  if (version > 3)
+  if (version > 4)
     throw Error("This database was created by a newer Neox version.");
   if (version >= 2) {
     migrationV3(db);
+    migrationV4(db);
     return;
   }
   const curve = createCurve();
@@ -52,5 +54,6 @@ function migrate(db) {
     db.pragma("user_version = 2");
   }).immediate();
   migrationV3(db);
+  migrationV4(db);
 }
 module.exports = { migrate };
