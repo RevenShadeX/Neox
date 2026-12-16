@@ -287,6 +287,22 @@ function createClient(
       }
     };
     const p = output.presentation;
+    if (p?.kind === "interaction") {
+      let imageUrl = null;
+      try {
+        const response = await fetch(`https://api.waifu.pics/sfw/${encodeURIComponent(p.gif || "waifu")}`, { signal: AbortSignal.timeout(5000) });
+        if (response.ok) {
+          const data = await response.json();
+          if (typeof data.url === "string" && /^https:\/\//i.test(data.url)) {
+            const host = new URL(data.url).hostname;
+            if (host === "i.waifu.pics" || host.endsWith(".waifu.pics")) imageUrl = data.url;
+          }
+        }
+      } catch (error) { logError("Interaction artwork unavailable:", error); }
+      const embed = { color: 0xb91c32, description: p.sentence, ...(imageUrl ? { image: { url: imageUrl } } : {}), footer: { text: "NEOX • Anime interactions" } };
+      await transport.show({ content: "", embeds: [embed], allowedMentions: { parse: [] } });
+      return;
+    }
     if (p?.kind === "giveaway-setup") { await transport.show(setupPayload(p)); return; }
     if (p?.kind === "giveaway") {
       try {
