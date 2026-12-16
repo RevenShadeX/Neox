@@ -6,6 +6,8 @@ const { ACTIONS } = require("./interactions");
 const categories = [
   ["start", "🌟 Getting started", ["help", "ping", "rules", "agree", "decline", "daily", "weekly", "work"]],
   ["interactions", "🎭 Anime interactions & activities", ["interact"]],
+  ["social", "💞 Social & community", ["marry","divorce","relationship","confess","rep","karma","birthday","suggest","poll"]],
+  ["guilds", "🏰 Guilds & progression", ["guild","achievements","customize","auction"]],
   ["coins", "🪙 Wallet & economy", ["cash", "deposit", "withdraw", "history", "economy"]],
   ["hunting", "🐾 Hunting & monsters", ["hunt", "zoo", "animals", "huntstats", "collection", "event"]],
   ["items", "🎒 Items & shopping", ["inventory", "shop", "buy", "gems", "activate", "boxes", "open", "boxinfo"]],
