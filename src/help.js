@@ -64,12 +64,26 @@ function guide(prefix, query) {
     const listed = category ? [category] : categories;
     title = category ? category[1] : title;
     description = `**Server prefix:** ${safePrefix}\nUse **${safePrefix} help battle** for fighting, **${safePrefix} help selling** for selling and duplicates, or **${safePrefix} help gear** for equipment. Use **${safePrefix} help cf** for a game example. Every command has a shortcut, listed in its help; try **${safePrefix} d**, **${safePrefix} wk**, **${safePrefix} bt**, or **${safePrefix} p**.\n\n🚀 Start with **${safePrefix} rules** → **${safePrefix} daily** → **${safePrefix} hunt**.\n⚡ Slash commands work too: use /help, or enter arguments in the slash command’s **args** field. Prefix commands accept attached forms, such as **${safePrefix}hunt**.`;
-    fields = listed.map(([id, label, names]) => ({
-      name: `${label} · help ${id}`,
-      value: names.filter((name) => commands[name]).map((name) =>
+    fields = listed.flatMap(([id, label, names]) => {
+      const entries = names.filter((name) => commands[name]).map((name) =>
         category ? `\`${name}\` — ${commands[name].description}` : `\`${name}\``,
-      ).join(category ? "\n" : " · "),
-    }));
+      );
+      if (!category) return [{ name: `${label} · help ${id}`, value: entries.join(" · ") }];
+      const chunks = [];
+      let value = "";
+      for (const entry of entries) {
+        if (value && value.length + entry.length + 1 > 900) {
+          chunks.push(value);
+          value = "";
+        }
+        value += (value ? "\n" : "") + entry;
+      }
+      if (value) chunks.push(value);
+      return chunks.map((chunk, index) => ({
+        name: `${label} · help ${id}${chunks.length > 1 ? ` (${index + 1}/${chunks.length})` : ""}`,
+        value: chunk,
+      }));
+    });
     // Future registered commands remain discoverable even before grouping.
     const grouped = new Set(categories.flatMap(([, , names]) => names));
     const extra = Object.keys(commands).filter((name) => !grouped.has(name));
