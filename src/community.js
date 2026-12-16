@@ -191,7 +191,7 @@ function execute(game, name, args, player, ctx) {
       const record = game.sql("SELECT month,day FROM birthdays WHERE user=?").get(id);
       return record ? `Your birthday is saved as ${String(record.month).padStart(2,"0")}-${String(record.day).padStart(2,"0")}.` : "Set your birthday with birthday set MM-DD.";
     }
-    case "rep": {
+    case "kudos": {
       const target = discordId(args[0]);
       assert(target!==id, "You cannot give reputation to yourself.");
       assert(game.sql("SELECT 1 FROM players WHERE id=?").get(target), "That member must start Neox first.");
