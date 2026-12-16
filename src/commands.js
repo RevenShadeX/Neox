@@ -175,6 +175,11 @@ const commands = {
   },
   boss: { description: "Challenge the Sovereign of the Rift" },
   event: { description: "Current global hunting event" },
+  interact: {
+    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","marry","forgive"],
+    usage: "action [@user]",
+    description: "Anime-style solo activities and friendly interactions (slap, hug, sleep, eat, dance and many more)",
+  },
 };
 // Explicit shortcuts keep parsing predictable; the shared registry rejects collisions.
 const shortcuts = {
@@ -267,6 +272,7 @@ const argumentCounts = {
   levelrewards: [0, 0],
   quest: [0, 2],
   boss: [0, 0],
+  interact: [1, 2],
 };
 // One registry feeds the parser, help, slash definitions, and game dispatch.
 // Collisions are configuration errors; never silently replace a handler.
