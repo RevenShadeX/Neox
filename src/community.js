@@ -42,7 +42,7 @@ function execute(game, name, args, player, ctx) {
       assert(targetExists, "That member must start Neox before receiving a proposal.");
       const proposalId = crypto.randomBytes(12).toString("hex");
       game.sql("INSERT INTO relationships(id,proposer,recipient,status,created,updated) VALUES(?,?,?,'pending',?,?)").run(proposalId,id,target,now,now);
-      return `💌 <@${id}> proposed to <@${target}>! They can accept with `n marry accept` or decline with `n marry decline`.`;
+      return `💌 <@${id}> proposed to <@${target}>! They can accept with n marry accept or decline with n marry decline.`;
     }
     case "divorce": {
       const relation = game.sql("SELECT relationship_id FROM relationship_members WHERE user=?").get(id);
@@ -68,7 +68,7 @@ function execute(game, name, args, player, ctx) {
         const guildId = crypto.randomBytes(4).toString("hex");
         game.sql("INSERT INTO player_guilds(id,name,leader,created) VALUES(?,?,?,?)").run(guildId,name,id,now);
         game.sql("INSERT INTO player_guild_members(user,guild_id,role,joined) VALUES(?,?,'leader',?)").run(id,guildId,now);
-        return `🏰 Guild **${name}** created. ID: ${guildId}. Invite members with `n guild join ${guildId}`.`;
+        return `🏰 Guild **${name}** created. ID: ${guildId}. Invite members with n guild join ${guildId}.`;
       }
       if (action === "join") {
         assert(args[1], "Usage: guild join guild-id");
@@ -138,7 +138,7 @@ function execute(game, name, args, player, ctx) {
       const message = safe(args.slice(1).join(" "));
       assert(message.length >= 5, "Suggestion must contain at least 5 characters.");
       const result = game.sql("INSERT INTO suggestions(guild,channel,author,message,created) VALUES(?,?,?,?,?)").run(ctx.guildId,ctx.channelId,id,message,now);
-      return `💡 Suggestion #${result.lastInsertRowid} submitted. Members can vote with `n suggest vote ${result.lastInsertRowid} up` or `down`.`;
+      return `💡 Suggestion #${result.lastInsertRowid} submitted. Members can vote with n suggest vote ${result.lastInsertRowid} up or down.`;
     }
     case "poll": {
       const action = String(args[0] || "").toLowerCase();
@@ -150,7 +150,7 @@ function execute(game, name, args, player, ctx) {
         const [question,...options] = parts;
         assert(question.length <= 180 && options.every(o=>o.length<=80), "Question or option is too long.");
         const result = game.sql("INSERT INTO polls(guild,channel,creator,question,options,expires,created) VALUES(?,?,?,?,?,?,?)").run(ctx.guildId,ctx.channelId,id,question,JSON.stringify(options),now+86400000,now);
-        return `📊 Poll #${result.lastInsertRowid}: **${question}**\n${options.map((o,i)=>`${i+1}. ${o}`).join("\n")}\nVote with `n poll vote ${result.lastInsertRowid} <number>`. Closes in 24 hours.`;
+        return `📊 Poll #${result.lastInsertRowid}: **${question}**\n${options.map((o,i)=>`${i+1}. ${o}`).join("\n")}\nVote with n poll vote ${result.lastInsertRowid} <number>. Closes in 24 hours.`;
       }
       if (action === "vote") {
         const pollId = Number(args[1]), choice = Number(args[2])-1;
