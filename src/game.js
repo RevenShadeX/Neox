@@ -67,6 +67,7 @@ class Game {
     this.sessions = new Sessions(this);
     this.roleShop = new RoleShop(this);
     this.duels = new Duels(this);
+    this.interactionCooldowns = new Map();
   }
   player(id) {
     this.sql(
@@ -333,6 +334,22 @@ class Game {
       "Argument too long.",
     );
     if (!["disable", "enable"].includes(name)) this.requireChannelEnabled(ctx);
+    if (name === "interact") {
+      assert(/^\d{5,22}$/.test(ctx.userId), "Invalid player identity.");
+      const now = this.clock();
+      const last = this.interactionCooldowns.get(ctx.userId) ?? -Infinity;
+      assert(now - last >= 1000, "Wait a moment before using another interaction.", "COOLDOWN");
+      const result = this.complete(name, args, { id: ctx.userId }, ctx);
+      this.interactionCooldowns.set(ctx.userId, now);
+      if (this.interactionCooldowns.size > 4096) {
+        for (const [id, at] of this.interactionCooldowns) {
+          if (now - at > 60000) this.interactionCooldowns.delete(id);
+        }
+        if (this.interactionCooldowns.size > 8192)
+          this.interactionCooldowns.delete(this.interactionCooldowns.keys().next().value);
+      }
+      return result;
+    }
     return this.request(ctx, (player) => {
       if (!["ownersmoney", "giveawayfund", "disable", "enable", "ping", "help", "rules", "agree", "decline", "refunds"].includes(name))
         this.requireAgreement(player.id);
