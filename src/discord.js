@@ -309,7 +309,7 @@ function createClient(
             Accept: "application/json",
             "User-Agent": "Neox Discord Bot (https://github.com/RevenShadeX/Neox)",
           },
-          signal: AbortSignal.timeout(6500),
+          signal: AbortSignal.timeout(4500),
         });
         if (response.ok) {
           const data = await response.json();
@@ -319,7 +319,7 @@ function createClient(
             if (
               parsedUrl.protocol === "https:" &&
               parsedUrl.hostname === "nekos.best" &&
-              /^\\/api\\/v2\\/[a-z]+\\/[a-f0-9-]+\\.gif$/i.test(parsedUrl.pathname)
+              (parsedUrl.pathname.startsWith("/api/v2/") && parsedUrl.pathname.endsWith(".gif"))
             ) imageUrl = parsedUrl.href;
           }
         }
