@@ -54,13 +54,29 @@ test("every interaction alias parses as a normal command with its action argumen
     command: "interact",
     args: ["slap", "<@!100000000000000002>"],
   });
+  assert.deepEqual(parsePrefix("n pet <@100000000000000002>"), {
+    command: "interact",
+    args: ["pet", "<@100000000000000002>"],
+  });
+  assert.deepEqual(parsePrefix("n pet 100000000000000002"), {
+    command: "interact",
+    args: ["pet", "100000000000000002"],
+  });
+  assert.deepEqual(parsePrefix("n pet a001"), {
+    command: "pet",
+    args: ["a001"],
+  });
+  assert.deepEqual(parsePrefix("n pet rename Fluffy"), {
+    command: "pet",
+    args: ["rename", "Fluffy"],
+  });
   assert.deepEqual(parsePrefix("nix slap <@100000000000000002>"), {
     command: "interact",
     args: ["slap", "<@100000000000000002>"],
   });
 });
 
-test("all 100 actions run without requiring rules or creating/changing any database records", () => {
+test("all 101 actions run without requiring rules or creating/changing any database records", () => {
   const f = fixture();
   try {
     f.game.player(ACTOR);
@@ -84,7 +100,7 @@ test("all 100 actions run without requiring rules or creating/changing any datab
   } finally { f.close(); }
 });
 
-test("interaction validation rejects missing targets, extra solo targets, self-targeting and unknown actions", () => {
+test("petting requires a valid target and remains separate from companion adoption", () => {\n  assert.deepEqual(ACTIONS.pet, ["petting", true, "pat"]);\n  const f = fixture();\n  try {\n    const result = f.game.executeResult("interact", ["pet", TARGET], f.ctx);\n    assert.equal(result.presentation.action, "pet");\n    assert.equal(result.presentation.targetId, TARGET);\n    f.tick(1000);\n    assert.throws(() => f.game.executeResult("interact", ["pet"], f.ctx), GameError);\n  } finally { f.close(); }\n});\n\ntest("interaction validation rejects missing targets, extra solo targets, self-targeting and unknown actions", () => {
   const f = fixture();
   try {
     assert.throws(() => f.game.executeResult("interact", ["slap"], f.ctx), GameError);
