@@ -30,7 +30,7 @@ function execute(game,args,player,ctx) {
   }
   if(sub==="attack"){
     assert(!game.sql("SELECT 1 FROM guild_raid_hits WHERE raid=? AND user=?").get(raid.id,id),"You have already attacked this raid.");
-    const gear=game.sql("SELECT COALESCE(SUM(level+enhancement*3),0) AS score FROM gear WHERE user=? AND slot IS NOT NULL").get(id).score;
+    const gear=game.sql("SELECT COALESCE(SUM(level+enhance*3),0) AS score FROM gear WHERE user=? AND slot IS NOT NULL").get(id).score;
     const damage=Math.min(5000,25+Math.floor(Math.sqrt(Math.max(0,player.global_xp)/25))+gear*8);
     game.sql("INSERT INTO guild_raid_hits(raid,user,damage,created) VALUES(?,?,?,?)").run(raid.id,id,damage,now);
     game.sql("UPDATE guild_raids SET hp=MAX(0,hp-?) WHERE id=?").run(damage,raid.id);
