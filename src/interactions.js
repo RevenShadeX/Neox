@@ -1,9 +1,10 @@
 "use strict";
+
 const ACTIONS = {
   "sleep": [
     "sleeping",
     false,
-    "waifu"
+    "sleep"
   ],
   "eat": [
     "eating",
@@ -13,57 +14,57 @@ const ACTIONS = {
   "drink": [
     "drinking",
     false,
-    "nom"
+    "sip"
   ],
   "cook": [
     "cooking",
     false,
-    "waifu"
+    "think"
   ],
   "wake": [
     "waking up",
     false,
-    "happy"
+    "yawn"
   ],
   "study": [
     "studying",
     false,
-    "waifu"
+    "think"
   ],
   "read": [
     "reading",
     false,
-    "waifu"
+    "think"
   ],
   "write": [
     "writing",
     false,
-    "waifu"
+    "think"
   ],
   "clean": [
     "cleaning",
     false,
-    "waifu"
+    "think"
   ],
   "shower": [
     "taking a shower",
     false,
-    "waifu"
+    "yawn"
   ],
   "swim": [
     "swimming",
     false,
-    "waifu"
+    "sip"
   ],
   "walk": [
     "going for a walk",
     false,
-    "waifu"
+    "run"
   ],
   "exercise": [
     "exercising",
     false,
-    "waifu"
+    "run"
   ],
   "play": [
     "playing",
@@ -73,17 +74,17 @@ const ACTIONS = {
   "run": [
     "running",
     false,
-    "waifu"
+    "run"
   ],
   "travel": [
     "travelling",
     false,
-    "waifu"
+    "run"
   ],
   "sing": [
     "singing",
     false,
-    "waifu"
+    "happy"
   ],
   "dance": [
     "dancing",
@@ -93,22 +94,22 @@ const ACTIONS = {
   "draw": [
     "drawing",
     false,
-    "waifu"
+    "think"
   ],
   "bake": [
     "baking",
     false,
-    "waifu"
+    "nom"
   ],
   "relax": [
     "relaxing",
     false,
-    "waifu"
+    "yawn"
   ],
   "nap": [
     "taking a nap",
     false,
-    "waifu"
+    "sleep"
   ],
   "slap": [
     "slapping",
@@ -143,12 +144,12 @@ const ACTIONS = {
   "tickle": [
     "tickling",
     true,
-    "waifu"
+    "tickle"
   ],
   "punch": [
     "punching",
     true,
-    "waifu"
+    "punch"
   ],
   "kick": [
     "kicking",
@@ -178,7 +179,7 @@ const ACTIONS = {
   "fistbump": [
     "fist-bumping",
     true,
-    "highfive"
+    "handshake"
   ],
   "handhold": [
     "holding hands with",
@@ -213,7 +214,7 @@ const ACTIONS = {
   "laugh": [
     "laughing with",
     true,
-    "happy"
+    "laugh"
   ],
   "dancewith": [
     "dancing with",
@@ -233,7 +234,7 @@ const ACTIONS = {
   "support": [
     "supporting",
     true,
-    "hug"
+    "thumbsup"
   ],
   "greet": [
     "greeting",
@@ -243,12 +244,12 @@ const ACTIONS = {
   "thank": [
     "thanking",
     true,
-    "happy"
+    "thumbsup"
   ],
   "apologize": [
     "apologizing to",
     true,
-    "hug"
+    "nod"
   ],
   "tease": [
     "teasing",
@@ -263,7 +264,7 @@ const ACTIONS = {
   "scare": [
     "scaring",
     true,
-    "waifu"
+    "shocked"
   ],
   "roast": [
     "roasting",
@@ -283,12 +284,12 @@ const ACTIONS = {
   "flirt": [
     "flirting with",
     true,
-    "blush"
+    "blowkiss"
   ],
   "propose": [
     "proposing to",
     true,
-    "blush"
+    "blowkiss"
   ],
   "marry": [
     "marrying",
@@ -301,12 +302,30 @@ const ACTIONS = {
     "hug"
   ]
 };
+
 function resolveAction(value) {
   const key = String(value || "").trim().toLowerCase();
-  return Object.hasOwn(ACTIONS, key) ? { key, phrase: ACTIONS[key][0], targetRequired: ACTIONS[key][1], gif: ACTIONS[key][2] } : null;
+  if (!Object.hasOwn(ACTIONS, key)) return null;
+  const [phrase, targetRequired, gif] = ACTIONS[key];
+  return { key, phrase, targetRequired, gif };
 }
+
 function makeResult(action, actorId, targetId) {
-  const sentence = targetId ? `<@${actorId}> is ${action.phrase} <@${targetId}>!` : `<@${actorId}> is ${action.phrase}!`;
-  return { completed: false, content: sentence, presentation: { kind: "interaction", action: action.key, gif: action.gif, actorId, targetId: targetId || null, sentence } };
+  const sentence = targetId
+    ? `<@${actorId}> is ${action.phrase} <@${targetId}>!`
+    : `<@${actorId}> is ${action.phrase}!`;
+  return {
+    completed: false,
+    content: sentence,
+    presentation: {
+      kind: "interaction",
+      action: action.key,
+      gif: action.gif,
+      actorId,
+      targetId: targetId || null,
+      sentence,
+    },
+  };
 }
+
 module.exports = { ACTIONS, resolveAction, makeResult };
