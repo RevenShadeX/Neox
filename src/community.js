@@ -100,7 +100,7 @@ function execute(game, name, args, player, ctx) {
         assert(current, "Join a guild first.");
         const amount = Number(args[1]);
         assert(Number.isSafeInteger(amount) && amount > 0 && amount <= player.wallet, "Provide a valid amount within your wallet.");
-        game.money(id,-amount,"guild donation");
+        game.economy.adjust(id,-amount,"guild donation");
         game.sql("UPDATE player_guilds SET bank=bank+?,xp=xp+? WHERE id=?").run(amount,Math.max(1,Math.floor(Math.sqrt(amount))),current.guild_id);
         return `Donated ${fmt(amount)} Neo Coins to your guild treasury.`;
       }
