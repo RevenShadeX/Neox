@@ -120,8 +120,8 @@ const commands = {
   },
   boxinfo: { usage: "box-id", description: "Published reward probabilities" },
   pet: {
-    usage: "[monster-id]",
-    description: "Select a collected monster companion",
+    usage: "[monster-id|rename name]",
+    description: "Select, inspect or rename your monster companion",
   },
   feed: { usage: "[quantity]", description: "Train your companion with food" },
   battle: {
@@ -265,7 +265,7 @@ const argumentCounts = {
   boxes: [0, 0],
   open: [1, 2],
   boxinfo: [1, 1],
-  pet: [0, 1],
+  pet: [0, 2],
   feed: [0, 1],
   battle: [0, 1],
   trade: [3, 3],
