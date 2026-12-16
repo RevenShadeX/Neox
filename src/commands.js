@@ -121,7 +121,7 @@ const commands = {
   boxinfo: { usage: "box-id", description: "Published reward probabilities" },
   pet: {
     usage: "[monster-id|rename name]",
-    description: "Select, inspect or rename your monster companion",
+    description: "Bond with, inspect or rename your monster companion; use n pet @user to pet a member",
   },
   feed: { usage: "[quantity]", description: "Train your companion with food" },
   battle: {
