@@ -168,7 +168,7 @@ class ProfileRenderer {
         c.fillText([...name][0] || "N", 108, 176);
       }
       c.restore();
-      c.strokeStyle = profile.rank <= 3 || profile.level >= 50 ? "#d6ad65" : "#b91c32";
+      c.strokeStyle = /^#[0-9a-f]{6}$/i.test(profile.accentColor || "") ? profile.accentColor : (profile.rank <= 3 || profile.level >= 50 ? "#d6ad65" : "#b91c32");
       c.lineWidth = 3;
       c.beginPath();
       c.arc(108, 157, 78, 0, Math.PI * 2);
@@ -183,7 +183,7 @@ class ProfileRenderer {
         c.fillText(label, x, y, maxWidth);
       };
       c.font = "bold 30px NeoxSans";
-      let label = name;
+      let label = profile.title ? `${name} • ${cleanName(profile.title)}` : name;
       while (c.measureText(label).width > 490 && label.length > 1)
         label = label.slice(0, -2) + "…";
       c.fillStyle = "#fff1f2";
