@@ -1,6 +1,7 @@
 "use strict";
 
 const ACTIONS = {
+  "pet": ["petting", true, "pat"],
   "sleep": [
     "sleeping",
     false,
