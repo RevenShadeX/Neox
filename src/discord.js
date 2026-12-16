@@ -221,7 +221,7 @@ function createClient(
     if (action?.targetRequired && args[1]) ctx.memberIds = await members(source, [ctx.userId, userId(args[1])]);
   }
   async function enrichCommunity(source, name, args, ctx) {
-    if (!["marry", "relationship", "rep", "karma"].includes(name) || !args[0]) return;
+    if (!["marry", "relationship", "kudos", "karma"].includes(name) || !args[0]) return;
     if (name === "marry" && ["accept", "decline"].includes(String(args[0]).toLowerCase())) return;
     const target = userId(args[0]);
     ctx.memberIds = await members(source, [ctx.userId, target]);
