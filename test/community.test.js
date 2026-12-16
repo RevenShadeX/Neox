@@ -32,44 +32,44 @@ test("relationships, guilds, confessions, polls, suggestions, birthdays and repu
   const f=fixture();
   try{
     f.run("marry",[`<@${B}>`],f.ctx(A));
-    f.game.executeResult("marry",["accept"],f.ctx(B));
-    assert.match(f.game.executeResult("relationship",[],f.ctx(A)).content,/married/i);
-    f.game.executeResult("divorce",[],f.ctx(B));
-    assert.match(f.game.executeResult("relationship",[],f.ctx(A)).content,/single/i);
+    f.run("marry",["accept"],f.ctx(B));
+    assert.match(f.run("relationship",[],f.ctx(A)).content,/married/i);
+    f.run("divorce",[],f.ctx(B));
+    assert.match(f.run("relationship",[],f.ctx(A)).content,/single/i);
 
-    const created=f.game.executeResult("guild",["create","Night","Owls"],f.ctx(A));
+    const created=f.run("guild",["create","Night","Owls"],f.ctx(A));
     const guildId=/ID: ([a-f0-9]+)/.exec(created.content)[1];
-    f.game.executeResult("guild",["join",guildId],f.ctx(B));
+    f.run("guild",["join",guildId],f.ctx(B));
     f.store.sql("UPDATE players SET wallet=500 WHERE id=?").run(B);
-    f.game.executeResult("guild",["donate","100"],f.ctx(B));
+    f.run("guild",["donate","100"],f.ctx(B));
     assert.equal(f.store.sql("SELECT bank FROM player_guilds WHERE id=?").get(guildId).bank,100);
     assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(B).wallet,400);
 
-    const confession=f.game.executeResult("confess",["I","like","this","server"],f.ctx(A));
+    const confession=f.run("confess",["I","like","this","server"],f.ctx(A));
     assert.match(confession.content,/Anonymous confession/);
     const columns=f.store.db.prepare("PRAGMA table_info(confessions)").all().map(x=>x.name);
     assert.ok(!columns.includes("author"));
 
-    const poll=f.game.executeResult("poll",["create","Best","season?","|","Summer","|","Winter"],f.ctx(A));
+    const poll=f.run("poll",["create","Best","season?","|","Summer","|","Winter"],f.ctx(A));
     const pollId=/#(\d+)/.exec(poll.content)[1];
-    f.game.executeResult("poll",["vote",pollId,"2"],f.ctx(B));
-    assert.match(f.game.executeResult("poll",["results",pollId],f.ctx(A)).content,/Winter.*1/s);
+    f.run("poll",["vote",pollId,"2"],f.ctx(B));
+    assert.match(f.run("poll",["results",pollId],f.ctx(A)).content,/Winter.*1/s);
 
-    const suggestion=f.game.executeResult("suggest",["add","Add","more","monsters"],f.ctx(A));
+    const suggestion=f.run("suggest",["add","Add","more","monsters"],f.ctx(A));
     const suggestionId=/#(\d+)/.exec(suggestion.content)[1];
-    f.game.executeResult("suggest",["vote",suggestionId,"up"],f.ctx(B));
-    assert.match(f.game.executeResult("suggest",["list"],f.ctx(A)).content,/score 1/);
+    f.run("suggest",["vote",suggestionId,"up"],f.ctx(B));
+    assert.match(f.run("suggest",["list"],f.ctx(A)).content,/score 1/);
 
-    f.game.executeResult("birthday",["set","02-29"],f.ctx(A));
-    assert.match(f.game.executeResult("birthday",[],f.ctx(A)).content,/02-29/);
-    f.game.executeResult("kudos",[`<@${B}>`],f.ctx(A));
-    assert.match(f.game.executeResult("karma",[`<@${B}>`],f.ctx(A)).content,/1 reputation/);
-    assert.throws(()=>f.game.executeResult("rep",[`<@${B}>`],f.ctx(A)),/already given/i);
+    f.run("birthday",["set","02-29"],f.ctx(A));
+    assert.match(f.run("birthday",[],f.ctx(A)).content,/02-29/);
+    f.run("kudos",[`<@${B}>`],f.ctx(A));
+    assert.match(f.run("karma",[`<@${B}>`],f.ctx(A)).content,/1 reputation/);
+    assert.throws(()=>f.run("kudos",[`<@${B}>`],f.ctx(A)),/already given/i);
 
-    f.game.executeResult("customize",["title","Night","Owl"],f.ctx(A));
-    f.game.executeResult("customize",["color","#123abc"],f.ctx(A));
-    assert.match(f.game.executeResult("profile",[],f.ctx(A)).content,/Night Owl/);
-    assert.match(f.game.executeResult("achievements",[],f.ctx(A)).content,/Achievements/);
+    f.run("customize",["title","Night","Owl"],f.ctx(A));
+    f.run("customize",["color","#123abc"],f.ctx(A));
+    assert.match(f.run("profile",[],f.ctx(A)).content,/Night Owl/);
+    assert.match(f.run("achievements",[],f.ctx(A)).content,/Achievements/);
   }finally{f.close();}
 });
 
@@ -78,13 +78,13 @@ test("auction bids escrow coins and transfer gear to the winning bidder at expir
   try{
     const gearId=f.store.sql("INSERT INTO gear(user,item) VALUES(?,?)").run(A,"sword1").lastInsertRowid;
     f.store.sql("UPDATE players SET wallet=500 WHERE id=?").run(B);
-    const listing=f.game.executeResult("auction",["create",String(gearId),"100","1"],f.ctx(A));
+    const listing=f.run("auction",["create",String(gearId),"100","1"],f.ctx(A));
     const auctionId=/#(\d+)/.exec(listing.content)[1];
-    f.game.executeResult("auction",["bid",auctionId,"150"],f.ctx(B));
+    f.run("auction",["bid",auctionId,"150"],f.ctx(B));
     assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(B).wallet,350);
     assert.ok(f.game.locked(gearId));
     f.tick(3600001);
-    f.game.executeResult("auction",["browse"],f.ctx(A));
+    f.run("auction",["browse"],f.ctx(A));
     assert.equal(f.store.sql("SELECT user FROM gear WHERE id=?").get(gearId).user,B);
     assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(A).wallet,150);
     assert.equal(f.store.sql("SELECT status FROM auctions WHERE id=?").get(auctionId).status,"sold");
