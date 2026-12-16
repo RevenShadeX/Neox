@@ -60,7 +60,7 @@ test("every interaction alias parses as a normal command with its action argumen
   });
 });
 
-test("all 60 actions run without requiring rules or creating/changing any database records", () => {
+test("all 100 actions run without requiring rules or creating/changing any database records", () => {
   const f = fixture();
   try {
     f.game.player(ACTOR);
