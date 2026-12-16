@@ -43,6 +43,7 @@ const { Progression, readLevelingConfig } = require("./leveling");
 const { quests, advance: advanceQuest } = require("./quests");
 const { formatCoinflip } = require("./coinflip-ui");
 const { resolveAction, makeResult } = require("./interactions");
+const { execute: executeCommunity } = require("./community");
 const { cleanName, markdownName } = require("./text");
 class Game {
   constructor(
@@ -232,9 +233,8 @@ class Game {
     return { ...g, base: C.equipment.find((e) => e.id === g.item) };
   }
   locked(gearId) {
-    return !!this.sql("SELECT 1 FROM trades WHERE gear=? AND expires>?").get(
-      gearId,
-      this.clock(),
+    return !!this.sql("SELECT 1 FROM trades WHERE gear=? AND expires>? UNION ALL SELECT 1 FROM auctions WHERE gear=? AND status='open' LIMIT 1").get(
+      gearId, this.clock(), gearId,
     );
   }
   gearCount(id) {
@@ -1067,6 +1067,13 @@ class Game {
         };
       }
       case "pet": {
+        if (String(a[0] || "").toLowerCase() === "rename") {
+          assert(p.pet, "Choose a companion first.");
+          const petName = cleanName(a.slice(1).join(" ")).slice(0, 24);
+          assert(petName.length >= 2, "Pet names must contain 2–24 characters.");
+          this.sql("UPDATE players SET pet_name=? WHERE id=?").run(petName,id);
+          return `Your companion is now named **${petName}**.`;
+        }
         if (a[0]) {
           const animal = find(C.animals, a[0]);
           assert(
@@ -1081,7 +1088,7 @@ class Game {
           return `Bonded with ${animal.name}! Your companion grants combat stats. Its bonded copy is protected only by the bond; selling it does not remove your pet.`;
         }
         return p.pet
-          ? `${find(C.animals, p.pet).name} • ${p.pet_xp} pet XP • level ${1 + Math.floor(Math.sqrt(p.pet_xp / 20))}\nFeed with food from the shop.`
+          ? `${p.pet_name || find(C.animals, p.pet).name} • ${p.pet_xp} pet XP • level ${1 + Math.floor(Math.sqrt(p.pet_xp / 20))}\nFeed with food from the shop. Rename with pet rename <name>.`
           : "No companion. Use pet animal-id to form a permanent bond.";
       }
       case "feed": {
@@ -1376,8 +1383,11 @@ class Game {
           this.sql(
             "SELECT COUNT(*) AS n FROM players WHERE global_xp>? OR (global_xp=? AND id<?)",
           ).get(player.global_xp, player.global_xp, target).n;
+        const cosmetics = this.sql("SELECT title,color FROM player_cosmetics WHERE user=?").get(target) || {title:"",color:"#b91c32"};
         const profile = {
           userId: target,
+          title: cosmetics.title,
+          accentColor: cosmetics.color,
           displayName:
             target === id
               ? cleanName(ctx.displayName || player.display_name)
@@ -1394,7 +1404,7 @@ class Game {
           pendingRewards: player.pending_level_coins,
         };
         return {
-          content: `${markdownName(profile.displayName)} • Level ${progress.level} • Global rank #${rank}\n${fmt(progress.current)} / ${fmt(progress.required)} XP (${progress.percent.toFixed(2)}%) • ${fmt(progress.total)} total XP\nNeo Coins: ${fmt(player.wallet)} wallet / ${fmt(player.bank)} bank\nHunts: ${fmt(profile.hunts)} • Battles: ${fmt(profile.battles)} • Coinflip wins: ${fmt(profile.coinflipWins)}\nPending level rewards: ${fmt(profile.pendingRewards)}`,
+          content: `${markdownName(profile.displayName)}${profile.title ? ` • ${markdownName(profile.title)}` : ""} • Level ${progress.level} • Global rank #${rank}\n${fmt(progress.current)} / ${fmt(progress.required)} XP (${progress.percent.toFixed(2)}%) • ${fmt(progress.total)} total XP\nNeo Coins: ${fmt(player.wallet)} wallet / ${fmt(player.bank)} bank\nHunts: ${fmt(profile.hunts)} • Battles: ${fmt(profile.battles)} • Coinflip wins: ${fmt(profile.coinflipWins)}\nPending level rewards: ${fmt(profile.pendingRewards)}`,
           presentation: { kind: "profile", profile },
         };
       }
@@ -1464,6 +1474,13 @@ class Game {
           content: `Completed ${claimed} quests • progression XP awarded.`,
           completedQuests: claimed,
         };
+      }
+      case "marry": case "divorce": case "relationship": case "guild":
+      case "confess": case "suggest": case "poll": case "birthday":
+      case "rep": case "karma": case "customize": case "achievements": case "auction": {
+        const result = executeCommunity(this,name,a,p,ctx);
+        assert(result !== null, "This community feature is not available.");
+        return result;
       }
       case "event": {
         const e = this.currentEvent();
