@@ -20,6 +20,6 @@ function parsePrefix(content, prefix = "n", aliases = registry) {
   // The trie remembers the deepest complete alias, e.g. "coin flip" before "coin".
   const match = aliases.match(tokens);
   if (!match) return null;
-  return { command: match.command, args: tokens.slice(match.consumed) };
+  return { command: match.command, action: match.command === "interact" ? tokens[0].toLowerCase() : undefined, args: tokens.slice(match.consumed) };
 }
 module.exports = { parsePrefix, parseArguments };
