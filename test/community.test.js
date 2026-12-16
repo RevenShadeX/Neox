@@ -127,39 +127,3 @@ test("guild raids spend guild treasury funds and distribute the reward to raider
     assert.equal(f.store.sql("SELECT bank FROM player_guilds").get().bank,0);
   }finally{f.close();}
 });
-
-
-test("businesses and careers pay from the shared treasury without minting coins",()=>{
-  const f=fixture();
-  try{
-    f.store.sql("UPDATE players SET wallet=50000 WHERE id=?").run(A);
-    f.run("business",["buy","cafe"],f.ctx(A));
-    assert.equal(f.game.economy.treasury(),10000);
-    f.tick(3*3600000);
-    f.run("business",["collect"],f.ctx(A));
-    assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(A).wallet,40300);
-    assert.equal(f.game.economy.treasury(),9700);
-    f.run("career",["choose","barista"],f.ctx(A));
-    f.run("career",["shift"],f.ctx(A));
-    assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(A).wallet,40400);
-    assert.equal(f.game.economy.treasury(),9600);
-    assert.equal(f.store.sql("SELECT xp FROM player_jobs WHERE user=?").get(A).xp,10);
-  }finally{f.close();}
-});
-
-test("guild raids spend guild treasury funds and distribute the reward to raiders",()=>{
-  const f=fixture();
-  try{
-    f.store.sql("UPDATE players SET wallet=6000,global_xp=100000000 WHERE id=?").run(A);
-    f.run("guild",["create","Raiders"],f.ctx(A));
-    f.run("guild",["donate","5000"],f.ctx(A));
-    f.run("guild",["raid","start"],f.ctx(A));
-    const raid=f.store.sql("SELECT * FROM guild_raids WHERE status='active'").get();
-    assert.equal(raid.reward_pool,5000);
-    const result=f.run("guild",["raid","attack"],f.ctx(A));
-    assert.match(result.content,/defeated/i);
-    assert.equal(f.store.sql("SELECT status FROM guild_raids WHERE id=?").get(raid.id).status,"defeated");
-    assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(A).wallet,6000);
-    assert.equal(f.store.sql("SELECT bank FROM player_guilds").get().bank,0);
-  }finally{f.close();}
-});
