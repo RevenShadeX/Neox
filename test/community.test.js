@@ -45,7 +45,9 @@ test("relationships, guilds, confessions, polls, suggestions, birthdays and repu
     assert.equal(f.store.sql("SELECT bank FROM player_guilds WHERE id=?").get(guildId).bank,100);
     assert.equal(f.store.sql("SELECT wallet FROM players WHERE id=?").get(B).wallet,400);
 
-    const confession=f.run("confess",["I","like","this","server"],f.ctx(A));
+    assert.throws(()=>f.run("confess",["I","like","this","server"],f.ctx(A)),/private|slash/i);
+    const privateContext={...f.ctx(A),privateConfession:true};
+    const confession=f.run("confess",["I","like","this","server"],privateContext);
     assert.match(confession.content,/Anonymous confession/);
     const columns=f.store.db.prepare("PRAGMA table_info(confessions)").all().map(x=>x.name);
     assert.ok(!columns.includes("author"));
