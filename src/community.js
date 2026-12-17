@@ -118,11 +118,7 @@ function execute(game, name, args, player, ctx) {
         const rows = game.sql("SELECT id,message FROM confessions WHERE guild=? ORDER BY id DESC LIMIT 5").all(ctx.guildId);
         return rows.map(x=>`#${x.id} • ${x.message}`).join("\n") || "No confessions have been posted.";
       }
-      assert(ctx.guildId && ctx.channelId, "Confessions are only available in servers.");
-      const message = safe(args.join(" "));
-      assert(message.length >= 3 && message.length <= 500, "Write a confession between 3 and 500 characters.");
-      const result = game.sql("INSERT INTO confessions(guild,channel,message,created) VALUES(?,?,?,?)").run(ctx.guildId,ctx.channelId,message,now);
-      return `🕯️ **Anonymous confession #${result.lastInsertRowid}**\n> ${message}\n\nThe bot does not store the author's ID. Prefix command messages remain visible; use the slash command for a cleaner anonymous submission.`;
+      assert(false, "To submit privately, use /confess submit. The prefix command is not private.");
     }
     case "suggest": {
       const action = String(args[0] || "").toLowerCase();
