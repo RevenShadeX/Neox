@@ -179,7 +179,7 @@ const commands = {
   divorce: { description: "End your current Neox relationship" },
   relationship: { usage: "[@user]", description: "Check relationship status" },
   guild: { usage: "create <name>|join <id>|leave|info|top|donate <amount>|raid start|attack|status", description: "Create and join player guilds" },
-  confess: { usage: "<message>|list", description: "Post an anonymous confession or browse recent confessions" },
+  confess: { description: "Submit an anonymous confession privately or browse recent confessions" },
   suggest: { usage: "add <idea>|list|vote id up|down", description: "Submit and vote on server suggestions" },
   poll: { usage: "create question | option 1 | option 2|vote id number|results id", description: "Create polls and vote" },
   birthday: { usage: "set MM-DD|list", description: "Save your birthday and see today's birthdays" },
@@ -289,7 +289,7 @@ const argumentCounts = {
   boss: [0, 0],
   interact: [1, 2],
   marry: [1, 2], divorce: [0, 0], relationship: [0, 1], guild: [1, 10],
-  confess: [1, 20], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
+  confess: [0, 1], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
   kudos: [1, 1], karma: [0, 1], customize: [1, 10], achievements: [0, 1], auction: [0, 4], business: [0, 2], career: [0, 2],
 };
 // One registry feeds the parser, help, slash definitions, and game dispatch.
