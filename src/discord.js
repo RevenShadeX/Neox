@@ -7,6 +7,10 @@ const {
   Options,
   PermissionFlagsBits,
   SlashCommandBuilder,
+  ModalBuilder,
+  ActionRowBuilder,
+  TextInputBuilder,
+  TextInputStyle,
   Events,
 } = require("discord.js");
 const { GameError, userId, number } = require("./game");
@@ -40,6 +44,11 @@ function definitions() {
       );
       b.addUserOption((o) =>
         o.setName("target").setDescription("Server member (required for member interactions)"),
+      );
+    } else if (name === "confess") {
+      b.addStringOption((o) =>
+        o.setName("action").setDescription("Submit privately or browse recent confessions").setRequired(true)
+          .addChoices({ name: "Submit confession", value: "submit" }, { name: "Browse recent confessions", value: "list" }),
       );
     } else if (c.usage) {
       b.addStringOption((o) =>
@@ -309,27 +318,41 @@ function createClient(
     const p = output.presentation;
     if (p?.kind === "interaction") {
       let imageUrl = null;
-      try {
-        const response = await fetch(`https://nekos.best/api/v2/${encodeURIComponent(p.gif || "sleep")}`, {
+      const getGif = async (url) => {
+        const response = await fetch(url, {
           headers: {
             Accept: "application/json",
-            "User-Agent": "Neox Discord Bot (https://github.com/RevenShadeX/Neox)",
+            "User-Agent": "Neox (https://github.com/RevenShadeX/Neox)",
           },
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(7000),
         });
-        if (response.ok) {
-          const data = await response.json();
-          const candidate = data?.results?.[0];
-          if (typeof candidate?.url === "string") {
-            const parsedUrl = new URL(candidate.url);
-            if (
-              parsedUrl.protocol === "https:" &&
-              parsedUrl.hostname === "nekos.best" &&
-              (parsedUrl.pathname.startsWith("/api/v2/") && parsedUrl.pathname.endsWith(".gif"))
-            ) imageUrl = parsedUrl.href;
-          }
+        if (!response.ok) throw new Error(`Nekos.best returned HTTP ${response.status}`);
+        const data = await response.json();
+        const candidate = data?.results?.[0];
+        if (typeof candidate?.url !== "string") return null;
+        const parsedUrl = new URL(candidate.url);
+        return parsedUrl.protocol === "https:" &&
+          parsedUrl.hostname === "nekos.best" &&
+          parsedUrl.pathname.startsWith("/api/v2/") &&
+          parsedUrl.pathname.endsWith(".gif") ? parsedUrl.href : null;
+      };
+      try {
+        imageUrl = await getGif(`https://nekos.best/api/v2/${encodeURIComponent(p.gif || "sleep")}`);
+        if (!imageUrl && p.action === "meow") {
+          imageUrl = await getGif("https://nekos.best/api/v2/search?query=meow&type=2&category=nya&amount=1");
         }
-      } catch (error) { logError("Interaction artwork unavailable:", error); }
+      } catch (error) {
+        logError("Interaction artwork unavailable:", error);
+        if (p.action === "meow") {
+          try {
+            imageUrl = await getGif("https://nekos.best/api/v2/search?query=meow&type=2&category=nya&amount=1");
+          } catch (retryError) { logError("Meow GIF retry failed:", retryError); }
+        }
+      }
+      if (!imageUrl && p.action === "meow") {
+        await transport.show({ content: "The anime meowing GIF could not be loaded right now. Please try n meow again shortly.", allowedMentions: { parse: [] } });
+        return;
+      }
       const embed = {
         color: 0xb91c32,
         description: p.sentence,
@@ -569,8 +592,32 @@ function createClient(
     }
     if (isCommand) {
       if (!registry.resolve(i.commandName)) return;
-      await i.deferReply(i.commandName === "ownersmoney" ? { flags: 64 } : undefined);
       const name = registry.resolve(i.commandName);
+      if (name === "confess") {
+        const action = i.options.getString("action");
+        if (action === "submit") {
+          const modal = new ModalBuilder()
+            .setCustomId("neox:confess")
+            .setTitle("Anonymous confession")
+            .addComponents(new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId("message")
+                .setLabel("Your confession")
+                .setStyle(TextInputStyle.Paragraph)
+                .setMinLength(3)
+                .setMaxLength(500)
+                .setRequired(true)
+                .setPlaceholder("Write your confession here..."),
+            ));
+          await i.showModal(modal);
+          return;
+        }
+        await i.deferReply({ flags: 64 });
+        const output = execute("confess", ["list"], ctx);
+        await i.editReply({ content: output.content, allowedMentions: UI.allowedMentions });
+        return;
+      }
+      await i.deferReply(i.commandName === "ownersmoney" ? { flags: 64 } : undefined);
       const args = name === "interact"
         ? (() => {
             const action = i.options.getString("action");
@@ -602,6 +649,14 @@ function createClient(
       return;
     }
     const id = i.customId || "";
+    if (isModal && id === "neox:confess") {
+      const message = i.fields.getTextInputValue("message").trim();
+      await i.deferReply({ flags: 64 });
+      const output = execute("confess", [message], ctx);
+      await i.channel.send({ content: output.content, allowedMentions: UI.allowedMentions });
+      await i.editReply({ content: "Your confession was posted anonymously in this channel." });
+      return;
+    }
     if (id.startsWith("ngs:")) { await giveaways.setup(i, ctx); return; }
     if (id.startsWith("ng:")) { await giveaways.enter(i, ctx); return; }
     if (id.startsWith("nc:")) {
