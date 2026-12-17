@@ -191,7 +191,7 @@ const commands = {
   business: { aliases: ["biz"], usage: "list|buy <type>|upgrade <type>|collect|info", description: "Own and upgrade businesses that earn passive income from the shared treasury" },
   career: { aliases: ["job"], usage: "list|choose <job>|change <job>|shift|info", description: "Choose a career, work shifts and earn career XP" },
   interact: {
-    aliases: ["sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","forgive","play","run","pout","sob","sulk","hide","panic","giggle","gasp","scream","shy","faint","hungry","confused","angry","happy","excited","facepalm","stare","glare","shrug","beg","plead","runaway","meditate","dream","daydream","yawn","cling","snuggle","squeeze","kisscheek","headpat","boop","adore","praise","welcome","miss","promise","protect","carry","danceparty"],
+    aliases: ["meow","sleep","eat","drink","cook","wake","study","read","write","clean","shower","swim","walk","exercise","travel","sing","dance","draw","bake","relax","nap","slap","hug","kiss","cuddle","pat","poke","tickle","punch","kick","bonk","bite","yeet","highfive","fistbump","handhold","wave","wink","smile","blush","cry","laugh","dancewith","comfort","cheer","support","greet","thank","apologize","tease","annoy","scare","roast","glomp","nuzzle","flirt","propose","forgive","play","run","pout","sob","sulk","hide","panic","giggle","gasp","scream","shy","faint","hungry","confused","angry","happy","excited","facepalm","stare","glare","shrug","beg","plead","runaway","meditate","dream","daydream","yawn","cling","snuggle","squeeze","kisscheek","headpat","boop","adore","praise","welcome","miss","promise","protect","carry","danceparty"],
     usage: "action [@user]",
     description: "Anime-style solo activities and friendly interactions (meow, slap, hug, sleep, eat, dance and many more)",
   },
@@ -289,7 +289,7 @@ const argumentCounts = {
   boss: [0, 0],
   interact: [1, 2],
   marry: [1, 2], divorce: [0, 0], relationship: [0, 1], guild: [1, 10],
-  confess: [0, 1], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
+  confess: [0, 20], suggest: [0, 20], poll: [1, 30], birthday: [0, 2],
   kudos: [1, 1], karma: [0, 1], customize: [1, 10], achievements: [0, 1], auction: [0, 4], business: [0, 2], career: [0, 2],
 };
 // One registry feeds the parser, help, slash definitions, and game dispatch.
