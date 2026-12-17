@@ -218,6 +218,16 @@ const ACTIONS = {
     false,
     "laugh"
   ],
+  "sigh": ["sighing", false, "yawn"],
+  "stretch": ["stretching", false, "yawn"],
+  "shiver": ["shivering", false, "shocked"],
+  "tremble": ["trembling", false, "shocked"],
+  "grin": ["grinning", false, "smile"],
+  "smirk": ["smirking", false, "smug"],
+  "cringe": ["cringing", false, "blush"],
+  "breathe": ["taking a deep breath", false, "relax"],
+  "ponder": ["pondering", false, "think"],
+
   "dancewith": [
     "dancing with",
     true,
