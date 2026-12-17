@@ -113,7 +113,7 @@ function execute(game, name, args, player, ctx) {
     }
     case "confess": {
       const action = String(args[0] || "").toLowerCase();
-      if (action === "list") {
+      if (action === "list" && !ctx.privateConfession) {
         assert(ctx.guildId, "Use this in a server.");
         const rows = game.sql("SELECT id,message FROM confessions WHERE guild=? ORDER BY id DESC LIMIT 5").all(ctx.guildId);
         return rows.map(x=>`#${x.id} • ${x.message}`).join("\n") || "No confessions have been posted.";
