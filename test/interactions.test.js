@@ -147,6 +147,14 @@ test("interactions have a short in-memory cooldown and do not persist cooldown s
   } finally { f.close(); }
 });
 
+test("confess slash command offers private submission and private browsing actions", () => {
+  const command = definitions().find((item) => item.name === "confess");
+  assert.ok(command);
+  assert.equal(command.options[0].name, "action");
+  assert.equal(command.options[0].required, true);
+  assert.deepEqual(command.options[0].choices.map(({ value }) => value), ["submit", "list"]);
+});
+
 test("the registered slash command uses a required action and optional native user target", () => {
   const command = definitions().find((item) => item.name === "interact");
   assert.ok(command);
