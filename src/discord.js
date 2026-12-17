@@ -652,6 +652,7 @@ function createClient(
     if (isModal && id === "neox:confess") {
       const message = i.fields.getTextInputValue("message").trim();
       await i.deferReply({ flags: 64 });
+      ctx.privateConfession = true;
       const output = execute("confess", [message], ctx);
       await i.channel.send({ content: output.content, allowedMentions: UI.allowedMentions });
       await i.editReply({ content: "Your confession was posted anonymously in this channel." });
