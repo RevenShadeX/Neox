@@ -214,8 +214,8 @@ const ACTIONS = {
     "cry"
   ],
   "laugh": [
-    "laughing with",
-    true,
+    "laughing",
+    false,
     "laugh"
   ],
   "dancewith": [
