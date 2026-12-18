@@ -77,7 +77,7 @@ const flipVariations = [
 ];
 for (const content of flipVariations)
   test(`requested coinflip variation executes: ${JSON.stringify(content)}`, () => {
-    const f = fixture();
+    const f = fixture({ botOwnerId: B });
     try {
       const result = f.message(content);
       assert.equal(result.presentation.kind, "coinflip");
@@ -480,7 +480,7 @@ test("configured max bet is validated and shared with slots", () => {
 test("both fair outcome branches and 2x/0 payouts settle atomically", () => {
   for (const outcome of [0, 1])
     for (const choice of ["heads", "tails"]) {
-      const f = fixture({ rng: { ...secure, coinflip: () => outcome } });
+      const f = fixture({ botOwnerId: B, rng: { ...secure, coinflip: () => outcome } });
       try {
         const result = f.run("cf", ["100", choice]);
         const won = (outcome === 1) === (choice === "heads");
