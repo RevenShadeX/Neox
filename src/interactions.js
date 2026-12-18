@@ -2,7 +2,7 @@
 
 const ACTIONS = {
   "meow": ["meowing", false, "nya"],
-  "pray": ["praying", false, "think"],
+  "pray": ["praying for", true, "think"],
   "curse": ["cursing", false, "angry"],
   "pet": ["petting", true, "pat"],
   "sleep": [
