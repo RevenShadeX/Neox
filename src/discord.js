@@ -16,7 +16,7 @@ const {
 const { GameError, userId, number } = require("./game");
 const { serverPermissions, canManageChannel } = require("./permissions");
 const { commands, registry } = require("./commands");
-const { resolveAction } = require("./interactions");
+const { resolveAction, requiresMemberValidation } = require("./interactions");
 const { parsePrefix, parseArguments } = require("./parser");
 const { presentCoinflip, levelUpPayload } = require("./presentation");
 const { presentSlots } = require("./slots-presentation");
@@ -227,7 +227,7 @@ function createClient(
   }
   async function enrichInteraction(source, args, ctx) {
     const action = resolveAction(args[0]);
-    if (action?.targetRequired && args[1]) ctx.memberIds = await members(source, [ctx.userId, userId(args[1])]);
+    if (requiresMemberValidation(action, args)) ctx.memberIds = await members(source, [ctx.userId, userId(args[1])]);
   }
   async function enrichCommunity(source, name, args, ctx) {
     if (!["marry", "relationship", "kudos", "karma"].includes(name) || !args[0]) return;
