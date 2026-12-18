@@ -365,6 +365,10 @@ function resolveAction(value) {
   return { key, phrase, targetRequired, gif };
 }
 
+function requiresMemberValidation(action, args) {
+  return !!(args[1] && (action?.targetRequired || ["pray", "curse"].includes(action?.key)));
+}
+
 function makeResult(action, actorId, targetId) {
   const sentence = targetId
     ? `<@${actorId}> is ${action.key === "pray" ? "praying for" : action.phrase} <@${targetId}>!`
@@ -383,4 +387,4 @@ function makeResult(action, actorId, targetId) {
   };
 }
 
-module.exports = { ACTIONS, resolveAction, makeResult };
+module.exports = { ACTIONS, resolveAction, requiresMemberValidation, makeResult };
