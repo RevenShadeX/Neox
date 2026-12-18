@@ -379,7 +379,7 @@ class Game {
         const action = resolveAction(a[0]);
         assert(action, "Unknown interaction. Use n help interactions to see the action list.");
         const target = a[1] ? userId(a[1]) : null;
-        assert(action.targetRequired ? !!target : !target, action.targetRequired ? "Mention one server member for this action." : "This is a solo activity; do not include a target.");
+        assert(action.targetRequired ? !!target : action.key === "pray" || !target, action.targetRequired ? "Mention one server member for this action." : action.key === "pray" ? "Prayer can be solo or directed at a server member." : "This is a solo activity; do not include a target.");
         assert(!target || target !== id, "Choose another server member for this interaction.");
         assert(!target || target !== ctx.clientUserId, "You cannot target the bot.");
         return makeResult(action, id, target);
