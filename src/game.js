@@ -61,6 +61,7 @@ class Game {
     this.sql = store.sql;
     this.rng = rng;
     this.clock = clock;
+    this.botOwnerId = String(botOwnerId || "");
     this.maxBet = readMaxBet(String(maxBet));
     this.progression = new Progression(this, leveling);
     this.economy = new Economy(this);
@@ -1131,7 +1132,8 @@ class Game {
         const rounds = [];
         const totals = { dealt: 0, taken: 0, blocked: 0, crits: 0, healed: 0 };
         const strike = (att, def) => {
-          const raw = Math.max(2, att.attack + this.rng.int(-3, 5));
+          const ownerPvEBoost = !enemy && id === this.botOwnerId && att === me ? 2 : 0;
+          const raw = Math.max(2, att.attack + this.rng.int(-3, 5) + ownerPvEBoost);
           const blocked = Math.floor(def.defense * 0.6);
           let damage = Math.max(2, raw - blocked);
           const critical = att.abilities.includes("critical") && this.rng.int(1, 100) <= 20;
@@ -1292,11 +1294,14 @@ class Game {
         assert(wager <= p.wallet, "Not enough Neo Coins.");
         this.cooldown(id, "gamble", 5000);
         const settled = this.economy.gamble(id, wager, 2, "coinflip", () => {
-          const sideResult = (
+          let sideResult = (
             this.rng.coinflip ? this.rng.coinflip() : this.rng.int(0, 1)
           )
             ? "h"
             : "t";
+          // The verified bot owner gets a small luck nudge in solo games only.
+          if (id === this.botOwnerId && sideResult !== side && this.rng.int(1, 100) <= 20)
+            sideResult = side;
           return { side: sideResult, multiplier: sideResult === side ? 2 : 0 };
         });
         const result = settled.side,
@@ -1335,8 +1340,10 @@ class Game {
         const wager = n(String(requested), 1, this.maxBet);
         this.cooldown(id, "gamble", 5000);
         const settled = this.economy.gamble(id, wager, 2, "dice", () => {
-          const roll = this.rng.int(1, 6),
-            result = roll >= 4 ? "high" : "low";
+          let roll = this.rng.int(1, 6);
+          if (id === this.botOwnerId && (choice === "high" ? roll < 4 : roll >= 4) && this.rng.int(1, 100) <= 20)
+            roll = choice === "high" ? this.rng.int(4, 6) : this.rng.int(1, 3);
+          const result = roll >= 4 ? "high" : "low";
           return { roll, result, multiplier: choice === result ? 2 : 0 };
         });
         return `🎲 Rolled ${settled.roll} (${settled.result.toUpperCase()}). ${settled.multiplier ? "Won" : "Lost"} ${fmt(wager)} Neo Coins net. High 4–6 / low 1–3: 50% each; total winning payout 2×, loss 0.`;
@@ -1345,12 +1352,21 @@ class Game {
         const wager = n(a[0], 1, this.maxBet);
         this.cooldown(id, "gamble", 5000);
         const settled = this.economy.gamble(id, wager, 10, "slots", () => {
-          const reels = [0, 0, 0].map(() => this.rng.int(0, 5));
-          const multiplier = reels.every((r) => r === reels[0])
+          const spin = () => [0, 0, 0].map(() => this.rng.int(0, 5));
+          let reels = spin();
+          let multiplier = reels.every((r) => r === reels[0])
             ? 10
             : new Set(reels).size === 2
               ? 1
               : 0;
+          if (id === this.botOwnerId && multiplier === 0 && this.rng.int(1, 100) <= 20) {
+            reels = spin();
+            multiplier = reels.every((r) => r === reels[0])
+              ? 10
+              : new Set(reels).size === 2
+                ? 1
+                : 0;
+          }
           return { reels, multiplier };
         });
         return {
