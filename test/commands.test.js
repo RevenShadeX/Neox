@@ -544,7 +544,7 @@ test("original coin assets include a reusable looping animation and distinct fac
 });
 test("animation changes GIF to the committed skull/crown result without rerolling", async () => {
   for (const outcome of [0, 1]) {
-    const f = fixture({ rng: { ...secure, coinflip: () => outcome } });
+    const f = fixture({ botOwnerId: B, rng: { ...secure, coinflip: () => outcome } });
     try {
       const result = f.run("cf", ["100", "h"]),
         calls = [];
