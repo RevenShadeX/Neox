@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { open } = require("../src/database");
 const { Game, GameError } = require("../src/game");
 const { parsePrefix } = require("../src/parser");
-const { ACTIONS } = require("../src/interactions");
+const { ACTIONS, resolveAction, requiresMemberValidation } = require("../src/interactions");
 const { registry } = require("../src/commands");
 const { definitions } = require("../src/discord");
 
@@ -99,6 +99,23 @@ test("all 103 actions run without requiring rules or creating/changing any datab
     assert.equal(f.store.sql("SELECT COUNT(*) AS n FROM cooldowns").get().n, 0);
     assert.equal(f.store.sql("SELECT COUNT(*) AS n FROM economy_events").get().n, 0);
     assert.equal(f.store.db.pragma("user_version", { simple: true }), beforeVersion);
+  } finally { f.close(); }
+});
+
+test("prayer and curse accept solo or targeted use and validate targeted members", () => {
+  const f = fixture();
+  try {
+    for (const action of ["pray", "curse"]) {
+      assert.equal(requiresMemberValidation(resolveAction(action), [action]), false);
+      assert.equal(requiresMemberValidation(resolveAction(action), [action, TARGET]), true);
+      const solo = f.game.executeResult("interact", [action], f.ctx);
+      assert.equal(solo.presentation.targetId, null);
+      f.tick();
+      const directed = f.game.executeResult("interact", [action, TARGET], f.ctx);
+      assert.equal(directed.presentation.targetId, TARGET);
+      assert.match(directed.content, new RegExp(action === "pray" ? "praying for" : "cursing"));
+      f.tick();
+    }
   } finally { f.close(); }
 });
 
