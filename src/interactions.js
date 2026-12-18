@@ -2,7 +2,7 @@
 
 const ACTIONS = {
   "meow": ["meowing", false, "nya"],
-  "pray": ["praying for", true, "think"],
+  "pray": ["praying", false, "think"],
   "curse": ["cursing", false, "angry"],
   "pet": ["petting", true, "pat"],
   "sleep": [
@@ -367,7 +367,7 @@ function resolveAction(value) {
 
 function makeResult(action, actorId, targetId) {
   const sentence = targetId
-    ? `<@${actorId}> is ${action.phrase} <@${targetId}>!`
+    ? `<@${actorId}> is ${action.key === "pray" ? "praying for" : action.phrase} <@${targetId}>!`
     : `<@${actorId}> is ${action.phrase}!`;
   return {
     completed: false,
