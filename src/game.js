@@ -72,7 +72,7 @@ class Game {
     this.interactionCooldowns = new Map();
   }
   isLuckyUser(id) {
-    return !!this.sql("SELECT 1 FROM luck_users WHERE user_id=?").get(String(id));
+    return !!this.sql("SELECT 1 FROM luck_users WHERE user_id=? AND enabled=1").get(String(id));
   }
   player(id) {
     this.sql(
