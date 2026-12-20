@@ -1,5 +1,41 @@
 "use strict";
-const { connectionFailure, observeLogin } = require("./startup");
+// Keep startup diagnostics local to runtime so a stale deployment missing
+// src/startup.js cannot prevent the bot process from booting.
+function connectionFailure(error) {
+  const candidate = error?.cause?.code || error?.code || error?.name;
+  const code = /^[A-Za-z0-9_]{1,64}$/.test(String(candidate || "")) ? candidate : "UNKNOWN";
+  const status = Number.isInteger(error?.status) ? ` HTTP ${error.status}` : "";
+  return `${code}${status}`;
+}
+function observeLogin(client, logger) {
+  let stage = "Discord REST gateway discovery/authentication";
+  const listeners = [
+    ["debug", message => {
+      if (String(message).includes("Fetched Gateway Information")) {
+        stage = "Gateway WebSocket connection/identification";
+        logger.log("Discord authenticated gateway discovery succeeded; opening WebSocket.");
+      }
+    }],
+    ["shardReady", id => {
+      stage = "Discord guild readiness";
+      logger.log(`Discord shard ${id} is ready.`);
+    }],
+    ["shardError", error => logger.error("Discord Gateway connection error:", connectionFailure(error))],
+    ["shardDisconnect", event => {
+      const explanations = {
+        4004: "Discord rejected the bot token. Configure a valid bot token securely.",
+        4013: "Discord rejected the configured Gateway intents.",
+        4014: "Enable Message Content Intent in Discord Developer Portal > Bot > Privileged Gateway Intents.",
+      };
+      logger.error(`Discord Gateway closed (${Number(event.code) || 0}).`, explanations[event.code] || "Check outbound WSS connectivity and Discord availability.");
+    }],
+  ];
+  for (const [event, listener] of listeners) client.on?.(event, listener);
+  return {
+    stage: () => stage,
+    stop: () => { for (const [event, listener] of listeners) client.off?.(event, listener); },
+  };
+}
 const { ownerId } = require("./giveaways");
 const path = require("node:path");
 const { validPrefix } = require("./prefix");
