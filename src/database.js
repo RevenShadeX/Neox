@@ -77,6 +77,7 @@ function open(filename = "./data/neox.sqlite") {
  CREATE UNIQUE INDEX IF NOT EXISTS dice_duels_opponent ON dice_duels(guild,opponent);
  CREATE INDEX IF NOT EXISTS dice_duels_expiry ON dice_duels(expires);
  CREATE TABLE IF NOT EXISTS totals(key TEXT PRIMARY KEY,value INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS luck_users(user_id TEXT PRIMARY KEY CHECK(length(user_id) BETWEEN 5 AND 22 AND user_id NOT GLOB '*[^0-9]*'),added_at INTEGER NOT NULL);
 
  `);
   try {
