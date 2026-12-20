@@ -10,19 +10,19 @@ function startConsole({ store, logger = console, input = process.stdin, output =
     if (!parts.length) return;
     if (parts[0].toLowerCase() !== "luck") {
       if (["help", "console help"].includes(parts.join(" ").toLowerCase()))
-        logger.log("Console: luck add <userID...> | luck remove <userID...> | luck list | luck clear | luck help");
+        logger.log("Console: luck add <userID...> | luck disable <userID...> | luck enable <userID...> | luck remove <userID...> | luck list | luck clear | luck help");
       return;
     }
     const action = (parts[1] || "help").toLowerCase();
     const ids = parts.slice(2);
     try {
       if (action === "help") {
-        logger.log("Luck controls (persistent across restarts):\n  luck add <userID...>\n  luck remove <userID...>\n  luck list\n  luck clear");
+        logger.log("Luck controls (persistent across restarts):\n  luck add <userID...>\n  luck disable <userID...>  (temporarily turn luck off)\n  luck enable <userID...>   (turn luck back on)\n  luck remove <userID...>   (remove user completely)\n  luck list\n  luck clear");
         return;
       }
       if (action === "list") {
-        const rows = store.sql("SELECT user_id FROM luck_users ORDER BY added_at,user_id").all();
-        logger.log(rows.length ? "Lucky users:\n" + rows.map((r, i) => `  ${i + 1}. ${r.user_id}`).join("\n") : "No lucky users configured.");
+        const rows = store.sql("SELECT user_id,enabled FROM luck_users ORDER BY added_at,user_id").all();
+        logger.log(rows.length ? "Lucky users:\n" + rows.map((r, i) => `  ${i + 1}. ${r.user_id} — ${r.enabled ? "ENABLED" : "DISABLED"}`).join("\n") : "No lucky users configured.");
         return;
       }
       if (action === "clear") {
@@ -30,7 +30,7 @@ function startConsole({ store, logger = console, input = process.stdin, output =
         logger.log(`Removed ${result.changes} lucky user(s).`);
         return;
       }
-      if (action !== "add" && action !== "remove") {
+      if (!["add", "remove", "enable", "disable"].includes(action)) {
         logger.log("Unknown luck action. Type 'luck help'.");
         return;
       }
@@ -45,12 +45,19 @@ function startConsole({ store, logger = console, input = process.stdin, output =
         const tx = store.db.transaction(() => { for (const id of unique) added += insert.run(id, Date.now()).changes; });
         tx();
         logger.log(`Added ${added} lucky user(s). Total: ${store.sql("SELECT COUNT(*) AS count FROM luck_users").get().count}.`);
-      } else {
+      } else if (action === "remove") {
         const remove = store.sql("DELETE FROM luck_users WHERE user_id=?");
         let removed = 0;
         const tx = store.db.transaction(() => { for (const id of unique) removed += remove.run(id).changes; });
         tx();
         logger.log(`Removed ${removed} lucky user(s).`);
+      } else {
+        const enabled = action === "enable" ? 1 : 0;
+        const update = store.sql("UPDATE luck_users SET enabled=? WHERE user_id=?");
+        let changed = 0;
+        const tx = store.db.transaction(() => { for (const id of unique) changed += update.run(enabled, id).changes; });
+        tx();
+        logger.log(`${action === "enable" ? "Enabled" : "Disabled"} luck for ${changed} user(s).`);
       }
     } catch (error) {
       logger.error("Luck console command failed:", error.code || error.message);
