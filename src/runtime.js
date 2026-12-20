@@ -9,6 +9,7 @@ const { createClient } = require("./discord");
 const { closeHTTP } = require("./http");
 const { readMaxBet } = require("./config");
 const { readLevelingConfig } = require("./leveling");
+const { startConsole } = require("./console");
 function runtimeConfig(env = process.env, nodeVersion = process.versions.node) {
   if (Number(nodeVersion.split(".")[0]) !== 24)
     throw Error("Neox requires Node.js 24 LTS.");
@@ -44,7 +45,7 @@ async function start({
   handleSignals = true,
 } = {}) {
   const config = runtimeConfig(env);
-  let store, client, timer, stopping, diagnostics;
+  let store, client, timer, stopping, diagnostics, consoleInput;
   const onSignal = () =>
     shutdown().catch((error) => {
       logger.error("Neox shutdown failed:", error.code || error.name);
@@ -54,6 +55,7 @@ async function start({
     (stopping ||= (async () => {
       clearInterval(timer);
       diagnostics?.stop();
+      consoleInput?.close();
       if (handleSignals) {
         process.removeListener("SIGINT", onSignal);
         process.removeListener("SIGTERM", onSignal);
@@ -73,12 +75,15 @@ async function start({
     })());
   try {
     store = openStore(config.database);
+    if (config.botOwnerId)
+      store.sql("INSERT OR IGNORE INTO luck_users(user_id,added_at) VALUES(?,?)").run(config.botOwnerId, Date.now());
     const game = makeGame(store, {
       botOwnerId: config.botOwnerId,
       maxBet: config.maxBet,
       leveling: config.leveling,
     });
     client = makeClient(game);
+    consoleInput = startConsole({ store, logger });
     store.maintenance();
     logger.log(
       "Neox starting • Node 24 • SQLite WAL • no real-money currency • treasury is funded by existing coins only.",
