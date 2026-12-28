@@ -934,19 +934,26 @@ class Game {
         return `🛍️ Bought ${quantity} ${item.name || item.id} for **${fmt(item.price * quantity)} Neo Coins**.\n🎒 Added to your inventory.`;
       }
       case "sell": {
+        if (["weapons", "weapon", "armors", "armor", "armour"].includes(a[0])) {
+          const slot = ["weapons", "weapon"].includes(a[0]) ? "weapon" : "armor";
+          const rows = this.sql("SELECT id,item,slot FROM gear WHERE user=? ORDER BY id").all(id)
+            .filter((g) => C.equipment.find((e) => e.id === g.item)?.slot === slot);
+          const eligible = rows.filter((g) => !g.slot && !this.locked(g.id));
+          assert(eligible.length, `No unequipped, unlocked ${slot === "weapon" ? "weapons" : "armor"} to sell.`);
+          for (const g of eligible) {
+            this.sql("DELETE FROM trades WHERE gear=?").run(g.id);
+            this.sql("DELETE FROM gear WHERE id=? AND user=?").run(g.id, id);
+          }
+          return `Disposed of ${eligible.length} ${slot === "weapon" ? "weapon(s)" : "armor piece(s)"}. Equipped or listed items were kept. No Neo Coins created.`;
+        }
         if (a[0] === "all" || C.rarities.some((r) => r.toLowerCase() === a[0]) ||
             C.animals.some((animal) => animal.id === a[0]))
           return this.run("sellanimals", a, p, ctx);
         const g = this.gear(id, a[0]);
         assert(!g.slot, "Unequip the item first.");
         assert(!this.locked(g.id), "Cancel the trade offer first.");
-        const price =
-          Math.floor(g.base.price * 0.35) +
-          (g.level - 1) * 50 +
-          g.enhance * 100;
         this.sql("DELETE FROM trades WHERE gear=?").run(g.id);
         this.sql("DELETE FROM gear WHERE id=?").run(g.id);
-        // Equipment disposal is not a source of new Neo Coins.
         return `Disposed of equipment #${g.id}. No Neo Coins created.`;
       }
       case "boxes":
