@@ -934,17 +934,27 @@ class Game {
         return `🛍️ Bought ${quantity} ${item.name || item.id} for **${fmt(item.price * quantity)} Neo Coins**.\n🎒 Added to your inventory.`;
       }
       case "sell": {
-        if (["weapons", "weapon", "armors", "armor", "armour"].includes(a[0])) {
-          const slot = ["weapons", "weapon"].includes(a[0]) ? "weapon" : "armor";
+        const slots = ["weapons", "weapon", "armors", "armor", "armour"];
+        const slotOf = (value) => ["weapons", "weapon"].includes(value) ? "weapon"
+          : ["armors", "armor", "armour"].includes(value) ? "armor" : null;
+        const rarityOf = (value) => C.rarities.find((r) => r.toLowerCase() === value) || null;
+        const slot = slotOf(a[0]) || slotOf(a[1]);
+        const rarity = rarityOf(a[0]) || rarityOf(a[1]);
+        if (slot) {
+          assert(a.length <= 2, "Usage: sell weapons|armors [rarity]");
           const rows = this.sql("SELECT id,item,slot FROM gear WHERE user=? ORDER BY id").all(id)
-            .filter((g) => C.equipment.find((e) => e.id === g.item)?.slot === slot);
+            .filter((g) => {
+              const item = C.equipment.find((e) => e.id === g.item);
+              return item?.slot === slot && (!rarity || item.rarity.toLowerCase() === rarity.toLowerCase());
+            });
           const eligible = rows.filter((g) => !g.slot && !this.locked(g.id));
-          assert(eligible.length, `No unequipped, unlocked ${slot === "weapon" ? "weapons" : "armor"} to sell.`);
+          const label = slot === "weapon" ? "weapons" : "armor pieces";
+          assert(eligible.length, `No unequipped, unlocked ${rarity ? rarity + " " : ""}${label} to sell.`);
           for (const g of eligible) {
             this.sql("DELETE FROM trades WHERE gear=?").run(g.id);
             this.sql("DELETE FROM gear WHERE id=? AND user=?").run(g.id, id);
           }
-          return `Disposed of ${eligible.length} ${slot === "weapon" ? "weapon(s)" : "armor piece(s)"}. Equipped or listed items were kept. No Neo Coins created.`;
+          return `Disposed of ${eligible.length} ${rarity ? rarity + " " : ""}${label}. Equipped or listed items were kept. No Neo Coins created.`;
         }
         if (a[0] === "all" || C.rarities.some((r) => r.toLowerCase() === a[0]) ||
             C.animals.some((animal) => animal.id === a[0]))
