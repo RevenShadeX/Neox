@@ -112,7 +112,7 @@ const commands = {
     description: "Browse boxes, gems and equipment",
   },
   buy: { usage: "item-id [quantity]", description: "Purchase items" },
-  sell: { aliases: ["s"], usage: "gear-id|weapons|armors|monster-id|all|rarity [quantity]", description: "Bulk dispose of unequipped weapons or armor, or dispose of individual gear and release monsters; no coin payout" },
+  sell: { aliases: ["s"], usage: "gear-id|weapons [rarity]|armors [rarity]|monster-id|all|rarity [quantity]", description: "Bulk dispose of all or one rarity of unequipped weapons or armor, or release monsters; no coin payout" },
   boxes: { description: "Box inventory" },
   open: {
     usage: "box-id|all [quantity|all]",
